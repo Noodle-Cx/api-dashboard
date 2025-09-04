@@ -10,6 +10,11 @@ import { Splits } from './pages/splits'
 import { Contacts } from './pages/contacts'
 import { Receipts } from './pages/receipts'
 import { Settings } from './pages/settings'
+import { NFValidation } from './pages/nf-validation'
+import { AccountValidation } from './pages/account-validation'
+import { QRCodes } from './pages/qr-codes'
+import { FinancialInstitutions } from './pages/financial-institutions'
+import { Webhooks } from './pages/webhooks'
 import './App.css'
 
 const queryClient = new QueryClient()
@@ -71,6 +76,11 @@ function App() {
                   <Route path="/splits" element={<Splits />} />
                   <Route path="/contacts" element={<Contacts />} />
                   <Route path="/receipts" element={<Receipts />} />
+                  <Route path="/nf-validation" element={<NFValidation />} />
+                  <Route path="/account-validation" element={<AccountValidation />} />
+                  <Route path="/qr-codes" element={<QRCodes />} />
+                  <Route path="/financial-institutions" element={<FinancialInstitutions />} />
+                  <Route path="/webhooks" element={<Webhooks />} />
                   <Route path="/settings" element={<Settings />} />
                 </Routes>
               </main>

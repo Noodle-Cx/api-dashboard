@@ -1,6 +1,20 @@
 import axios, { AxiosInstance, AxiosRequestConfig } from 'axios'
 import { AuthService, AuthConfig } from './auth'
-import { ApiError } from '../types/api'
+import { 
+  ApiError, 
+  ContactModel, 
+  Split, 
+  CreateSplitRequest, 
+  PaySplitRequest, 
+  CreateContactRequest, 
+  UpdateContactRequest, 
+  NFValidationResponse,
+  ValidateBankAccountRequest,
+  AccountValidationResponse,
+  CreateDynamicPixPaymentModel,
+  DynamicPixPaymentModel,
+  FinancialInstitution
+} from '../types/api'
 
 export class ApiClient {
   private client: AxiosInstance
@@ -66,6 +80,66 @@ export class ApiClient {
 
   async delete<T>(url: string, config?: AxiosRequestConfig): Promise<T> {
     const response = await this.client.delete(url, config)
+    return response.data
+  }
+
+  async getContacts(): Promise<ContactModel[]> {
+    return this.get<ContactModel[]>('/contacts')
+  }
+
+  async createContact(data: CreateContactRequest): Promise<ContactModel> {
+    return this.post<ContactModel>('/contacts', data)
+  }
+
+  async updateContact(data: UpdateContactRequest): Promise<ContactModel> {
+    return this.put<ContactModel>('/contacts', data)
+  }
+
+  async deleteContact(contactId: string): Promise<void> {
+    return this.delete<void>(`/contacts/${contactId}`)
+  }
+
+  async getSplits(): Promise<Split[]> {
+    return this.get<Split[]>('/splits')
+  }
+
+  async createSplit(data: CreateSplitRequest): Promise<Split> {
+    return this.post<Split>('/splits', data)
+  }
+
+  async paySplit(data: PaySplitRequest): Promise<void> {
+    return this.post<void>('/splits/pay', data)
+  }
+
+  async downloadReceipt(splitId: string): Promise<Blob> {
+    const response = await this.client.get(`/splits/${splitId}/receipt`, {
+      responseType: 'blob'
+    })
+    return response.data
+  }
+
+  async validateNF(data: FormData): Promise<NFValidationResponse> {
+    const response = await this.client.post('/validate/nf', data, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    })
+    return response.data
+  }
+
+  async validateBankAccount(data: ValidateBankAccountRequest): Promise<AccountValidationResponse> {
+    const response = await this.client.post('/validate/account', data)
+    return response.data
+  }
+
+  async createPixQRCode(data: CreateDynamicPixPaymentModel): Promise<DynamicPixPaymentModel> {
+    const response = await this.client.post('/pix/create_pix_qrcode', data)
+    return response.data
+  }
+
+  async getFinancialInstitutions(name?: string): Promise<FinancialInstitution[]> {
+    const params = name ? { name } : {}
+    const response = await this.client.get('/pix/financial_institutions', { params })
     return response.data
   }
 }

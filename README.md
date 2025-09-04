@@ -1,6 +1,6 @@
 # Noodle External API Dashboard
 
-Dashboard web completo para gerenciar a API Externa da Noodle, incluindo funcionalidades para cadastrar e gerenciar splits, contatos, e todas as funcionalidades oferecidas pela API externa.
+Dashboard web completo para gerenciar a API Externa da Noodle, incluindo funcionalidades para cadastrar e gerenciar splits, contatos, validações, QR codes PIX, e todas as funcionalidades oferecidas pela API externa.
 
 ## 🚀 Funcionalidades
 
@@ -9,6 +9,11 @@ Dashboard web completo para gerenciar a API Externa da Noodle, incluindo funcion
 - **Gerenciamento de Contatos**: Cadastrar, listar, editar e excluir contatos
 - **Contas Bancárias**: Gerenciar contas bancárias dos contatos
 - **Comprovantes**: Baixar comprovantes de pagamento
+- **Validação de NF**: Upload e validação de arquivos PDF de notas fiscais
+- **Validação de Conta**: Validação de contas bancárias e chaves PIX com transferência de 1 centavo
+- **QR Codes PIX**: Geração de QR codes PIX dinâmicos e estáticos
+- **Instituições Financeiras**: Listagem e busca de bancos e instituições financeiras
+- **Webhooks**: Gerenciamento de URLs de webhook para notificações de eventos
 - **Configurações**: Testar conexão e gerenciar configurações da API
 - **Seletor de Ambiente**: Alternar entre produção e homologação
 - **Autenticação JWT**: Sistema completo de autenticação com assinatura de chave privada
@@ -156,6 +161,34 @@ O dashboard implementa autenticação JWT com assinatura ES256 usando chave priv
 - **Editar Email**: Clique no ícone de edição para alterar o email
 - **Excluir**: Use o botão de lixeira para remover contatos
 - **Validação**: CPF/CNPJ são validados automaticamente
+
+### Validação de Nota Fiscal
+- **Upload de PDF**: Faça upload de arquivos PDF de notas fiscais
+- **Validação de Campos**: Valide dados como valor total, fornecedor, número da NF
+- **Resultados Detalhados**: Visualize resultados por campo com pontuação de confiança
+
+### Validação de Conta Bancária
+- **Dados Bancários**: Valide contas bancárias tradicionais
+- **Chaves PIX**: Valide diferentes tipos de chaves PIX
+- **Transferência de Teste**: Validação através de transferência PIX de 1 centavo
+- **Verificação de Propriedade**: Confirme a propriedade da conta
+
+### QR Codes PIX
+- **Geração Dinâmica**: Crie QR codes PIX dinâmicos
+- **Dados Personalizados**: Adicione dados adicionais aos pagamentos
+- **Download e Cópia**: Baixe imagens ou copie códigos Base64
+- **Visualização**: Pré-visualize QR codes gerados
+
+### Instituições Financeiras
+- **Listagem Completa**: Visualize todos os bancos disponíveis
+- **Busca Avançada**: Pesquise por nome, código COMPE ou ISPB
+- **Informações Detalhadas**: Veja dados completos das instituições
+
+### Webhooks
+- **Configuração de URLs**: Configure endpoints para receber notificações
+- **Seleção de Eventos**: Escolha quais eventos deseja monitorar
+- **Teste de Webhooks**: Teste conectividade com seus endpoints
+- **Gerenciamento**: Ative/desative webhooks conforme necessário
 
 ### Comprovantes
 - Visualize splits pagos

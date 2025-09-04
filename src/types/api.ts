@@ -160,3 +160,112 @@ export const ENVIRONMENTS: Environment[] = [
     baseUrl: 'https://production.api.noodle.cx/external'
   }
 ]
+
+export interface CreateSplitRequest {
+  tax_id: string
+  payment_batch_name: string
+  report_id?: string
+  amount: number
+  currency?: string
+  owner_amount?: number
+  date_start: string
+  date_end: string
+  payments: SplitReportPaymentRequest[]
+}
+
+export interface PaySplitRequest {
+  split_id: string
+}
+
+export interface UpdateContactRequest {
+  contact_id?: string
+  tax_id?: string
+  name?: string
+  email?: string
+}
+
+export interface NFValidationRequest {
+  file: File
+  total_amount?: string
+  supplier_name?: string
+  supplier_document?: string
+  invoice_number?: string
+  issue_date?: string
+}
+
+export interface NFValidationFieldResponse {
+  valid: boolean
+  field_name: string
+  request_value: string
+  extracted_value: string
+  confidence_score: number
+  message?: string
+}
+
+export interface NFValidationResponse {
+  valid: boolean
+  fields: NFValidationFieldResponse[]
+}
+
+export interface ValidateBankAccountRequest {
+  name?: string
+  bankCode?: string
+  pspId?: string
+  agency?: string
+  account?: string
+  accountType?: string
+  pixKeyType?: string
+  pixDescription?: string
+  pixKey?: string
+  taxId?: string
+  validateOwnership?: boolean
+}
+
+export interface AccountValidationResponse {
+  valid: boolean
+  message: string
+}
+
+export interface AdditionalPixData {
+  key_name: string
+  value: string
+}
+
+export interface CreateDynamicPixPaymentModel {
+  receiver_conciliation_id: string
+  amount: number
+  occurrence_type: string
+  payer_document_number: string
+  payer_name: string
+  payer_person_type: string
+  payer_request: string
+  pix_key: string
+  qr_code_type: string
+  additional_data: AdditionalPixData[]
+}
+
+export interface DynamicPixPaymentModel {
+  amount: number
+  receiver_conciliation_id: string
+  pix_key: string
+  qr_code_key: string
+  base_64: string
+  image: string
+}
+
+export interface FinancialInstitution {
+  compe_number?: string
+  created_at: string
+  is_active: boolean
+  is_compe_participant: boolean
+  ispb_number?: string
+  name: string
+  short_name?: string
+  updated_at: string
+}
+
+export interface WebhookConfig {
+  url: string
+  events: string[]
+  active: boolean
+}
