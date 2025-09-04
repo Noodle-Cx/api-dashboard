@@ -89,9 +89,9 @@ Edite o arquivo `.env` com suas credenciais de homologação.
 # Configuração da API
 VITE_USER_ID=seu-user-id
 VITE_API_KEY=sua-api-key
-VITE_PRIVATE_KEY_PEM="-----BEGIN EC PRIVATE KEY-----
+VITE_PRIVATE_KEY_PEM="-----BEGIN PRIVATE KEY-----
 sua-chave-privada-aqui
------END EC PRIVATE KEY-----"
+-----END PRIVATE KEY-----"
 
 # URLs dos ambientes
 # Para homologação:
