@@ -53,13 +53,37 @@ npm install
 
 ### 3. Configure as variáveis de ambiente
 
+#### Para Desenvolvimento Local:
+
 Copie o arquivo `.env.example` para `.env`:
 
 ```bash
 cp .env.example .env
 ```
 
-Edite o arquivo `.env` com suas credenciais:
+Edite o arquivo `.env` com suas credenciais de desenvolvimento/homologação.
+
+#### Para Produção:
+
+Use o arquivo de exemplo específico para produção:
+
+```bash
+cp .env.production.example .env
+```
+
+Edite o arquivo `.env` com suas credenciais de produção.
+
+#### Para Homologação:
+
+Use o arquivo de exemplo específico para homologação:
+
+```bash
+cp .env.homolog.example .env
+```
+
+Edite o arquivo `.env` com suas credenciais de homologação.
+
+#### Estrutura das Variáveis:
 
 ```env
 # Configuração da API
