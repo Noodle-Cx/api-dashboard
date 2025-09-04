@@ -13,7 +13,11 @@ import {
     AccountValidationResponse,
     CreateDynamicPixPaymentModel,
     DynamicPixPaymentModel,
-    FinancialInstitution
+    FinancialInstitution,
+    WebhookResponse,
+    WebhooksListResponse,
+    CreateWebhookRequest,
+    UpdateWebhookRequest
 } from '../types/api'
 
 export class ApiClient {
@@ -159,5 +163,22 @@ export class ApiClient {
     async getFinancialInstitutions(): Promise<FinancialInstitution[]> {
         const response = await this.client.get('/pix/financial_institutions?page=1&page_size=1000')
         return response.data.data
+    }
+
+    async getWebhooks(): Promise<WebhookResponse[]> {
+        const response = await this.get<WebhooksListResponse>('/webhooks')
+        return response.webhooks
+    }
+
+    async createWebhook(data: CreateWebhookRequest): Promise<WebhookResponse> {
+        return this.post<WebhookResponse>('/webhooks', data)
+    }
+
+    async updateWebhook(webhookId: string, data: UpdateWebhookRequest): Promise<WebhookResponse> {
+        return this.put<WebhookResponse>(`/webhooks/${webhookId}`, data)
+    }
+
+    async deleteWebhook(webhookId: string): Promise<void> {
+        return this.delete<void>(`/webhooks/${webhookId}`)
     }
 }
