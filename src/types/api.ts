@@ -99,6 +99,7 @@ export interface SplitReportPlatformRequest {
 
 export interface Split {
   _id?: string
+  id?: string
   tax_id?: string
   payment_batch_name?: string
   report_id?: string
@@ -265,7 +266,29 @@ export interface FinancialInstitution {
 }
 
 export interface WebhookConfig {
-  url: string
-  events: string[]
+  id?: string
+  webhook_url: string
   active: boolean
+  created_at?: string
+}
+
+export interface CreateWebhookRequest {
+  webhook_url: string
+}
+
+export interface UpdateWebhookRequest {
+  webhook_url?: string
+  active?: boolean
+}
+
+export interface WebhookResponse {
+  id: string
+  webhook_url: string
+  active: boolean
+  created_at: string
+}
+
+export interface WebhooksListResponse {
+  webhooks: WebhookResponse[]
+  total: number
 }

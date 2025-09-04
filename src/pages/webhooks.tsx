@@ -1,44 +1,49 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { Label } from '../components/ui/label'
 import { Badge } from '../components/ui/badge'
-import { Checkbox } from '../components/ui/checkbox'
 import { useToast } from '../hooks/use-toast'
-import { Webhook, Plus, Trash2, Save, TestTube } from 'lucide-react'
-import { WebhookConfig } from '../types/api'
+import { Webhook, Plus, Trash2, TestTube, Loader2, Edit } from 'lucide-react'
+import { WebhookResponse, CreateWebhookRequest, UpdateWebhookRequest } from '../types/api'
+import { useApi } from '../context/api-context'
 
 export function Webhooks() {
   const { toast } = useToast()
-  const [webhooks, setWebhooks] = useState<WebhookConfig[]>([
-    {
-      url: 'https://example.com/webhook',
-      events: ['split.created', 'split.paid'],
-      active: true
+  const { apiClient } = useApi()
+  const [webhooks, setWebhooks] = useState<WebhookResponse[]>([])
+  const [loading, setLoading] = useState(true)
+  const [newWebhookUrl, setNewWebhookUrl] = useState('')
+  const [editingWebhook, setEditingWebhook] = useState<{ id: string; url: string } | null>(null)
+  const [actionLoading, setActionLoading] = useState<string | null>(null)
+
+  useEffect(() => {
+    loadWebhooks()
+  }, [])
+
+  const loadWebhooks = async () => {
+    if (!apiClient) return
+    
+    try {
+      setLoading(true)
+      const webhooksList = await apiClient.getWebhooks()
+      setWebhooks(webhooksList)
+    } catch (error: any) {
+      toast({
+        title: 'Erro ao carregar webhooks',
+        description: error.detail || 'Erro desconhecido',
+        variant: 'destructive'
+      })
+    } finally {
+      setLoading(false)
     }
-  ])
+  }
 
-  const [newWebhook, setNewWebhook] = useState<WebhookConfig>({
-    url: '',
-    events: [],
-    active: true
-  })
-
-  const availableEvents = [
-    'split.created',
-    'split.paid',
-    'split.failed',
-    'contact.created',
-    'contact.updated',
-    'contact.deleted',
-    'account.validated',
-    'nf.validated',
-    'qr_code.created'
-  ]
-
-  const addWebhook = () => {
-    if (!newWebhook.url) {
+  const addWebhook = async () => {
+    if (!apiClient) return
+    
+    if (!newWebhookUrl.trim()) {
       toast({
         title: 'URL obrigatória',
         description: 'Informe a URL do webhook',
@@ -47,62 +52,127 @@ export function Webhooks() {
       return
     }
 
-    if (newWebhook.events.length === 0) {
+    try {
+      setActionLoading('add')
+      const data: CreateWebhookRequest = {
+        webhook_url: newWebhookUrl.trim()
+      }
+      const newWebhook = await apiClient.createWebhook(data)
+      setWebhooks(prev => [...prev, newWebhook])
+      setNewWebhookUrl('')
       toast({
-        title: 'Eventos obrigatórios',
-        description: 'Selecione pelo menos um evento',
+        title: 'Webhook adicionado',
+        description: 'Webhook configurado com sucesso',
+        variant: 'default'
+      })
+    } catch (error: any) {
+      toast({
+        title: 'Erro ao adicionar webhook',
+        description: error.detail || 'Erro desconhecido',
+        variant: 'destructive'
+      })
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const removeWebhook = async (webhookId: string) => {
+    if (!apiClient) return
+    
+    try {
+      setActionLoading(`delete-${webhookId}`)
+      await apiClient.deleteWebhook(webhookId)
+      setWebhooks(prev => prev.filter(w => w.id !== webhookId))
+      toast({
+        title: 'Webhook removido',
+        description: 'Webhook removido com sucesso',
+        variant: 'default'
+      })
+    } catch (error: any) {
+      toast({
+        title: 'Erro ao remover webhook',
+        description: error.detail || 'Erro desconhecido',
+        variant: 'destructive'
+      })
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const toggleWebhookActive = async (webhook: WebhookResponse) => {
+    if (!apiClient) return
+    
+    try {
+      setActionLoading(`toggle-${webhook.id}`)
+      const data: UpdateWebhookRequest = {
+        active: !webhook.active
+      }
+      const updatedWebhook = await apiClient.updateWebhook(webhook.id, data)
+      setWebhooks(prev => prev.map(w => w.id === webhook.id ? updatedWebhook : w))
+      toast({
+        title: 'Webhook atualizado',
+        description: `Webhook ${updatedWebhook.active ? 'ativado' : 'desativado'} com sucesso`,
+        variant: 'default'
+      })
+    } catch (error: any) {
+      toast({
+        title: 'Erro ao atualizar webhook',
+        description: error.detail || 'Erro desconhecido',
+        variant: 'destructive'
+      })
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const startEditWebhook = (webhook: WebhookResponse) => {
+    setEditingWebhook({ id: webhook.id, url: webhook.webhook_url })
+  }
+
+  const saveEditWebhook = async () => {
+    if (!apiClient || !editingWebhook) return
+    
+    if (!editingWebhook.url.trim()) {
+      toast({
+        title: 'URL obrigatória',
+        description: 'Informe a URL do webhook',
         variant: 'destructive'
       })
       return
     }
 
-    setWebhooks(prev => [...prev, { ...newWebhook }])
-    setNewWebhook({ url: '', events: [], active: true })
-    toast({
-      title: 'Webhook adicionado',
-      description: 'Webhook configurado com sucesso',
-      variant: 'default'
-    })
-  }
-
-  const removeWebhook = (index: number) => {
-    setWebhooks(prev => prev.filter((_, i) => i !== index))
-    toast({
-      title: 'Webhook removido',
-      description: 'Webhook removido da configuração',
-      variant: 'default'
-    })
-  }
-
-  const toggleWebhookActive = (index: number) => {
-    setWebhooks(prev => prev.map((webhook, i) => 
-      i === index ? { ...webhook, active: !webhook.active } : webhook
-    ))
-  }
-
-  const toggleEvent = (event: string, isNew: boolean = false) => {
-    if (isNew) {
-      setNewWebhook((prev: WebhookConfig) => ({
-        ...prev,
-        events: prev.events.includes(event)
-          ? prev.events.filter((e: string) => e !== event)
-          : [...prev.events, event]
-      }))
+    try {
+      setActionLoading(`edit-${editingWebhook.id}`)
+      const data: UpdateWebhookRequest = {
+        webhook_url: editingWebhook.url.trim()
+      }
+      const updatedWebhook = await apiClient.updateWebhook(editingWebhook.id, data)
+      setWebhooks(prev => prev.map(w => w.id === editingWebhook.id ? updatedWebhook : w))
+      setEditingWebhook(null)
+      toast({
+        title: 'Webhook atualizado',
+        description: 'URL do webhook atualizada com sucesso',
+        variant: 'default'
+      })
+    } catch (error: any) {
+      toast({
+        title: 'Erro ao atualizar webhook',
+        description: error.detail || 'Erro desconhecido',
+        variant: 'destructive'
+      })
+    } finally {
+      setActionLoading(null)
     }
   }
 
-  const testWebhook = (webhook: WebhookConfig) => {
-    toast({
-      title: 'Teste enviado',
-      description: `Teste enviado para ${webhook.url}`,
-      variant: 'default'
-    })
+  const cancelEditWebhook = () => {
+    setEditingWebhook(null)
   }
 
-  const saveConfiguration = () => {
+  const testWebhook = () => {
     toast({
-      title: 'Configuração salva',
-      description: 'Configuração de webhooks salva com sucesso',
+      title: 'Funcionalidade em desenvolvimento',
+      description: 'A funcionalidade de teste será implementada em breve',
       variant: 'default'
     })
   }
@@ -124,58 +194,109 @@ export function Webhooks() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          {webhooks.length === 0 ? (
+          {loading ? (
+            <div className="text-center py-8">
+              <Loader2 className="h-8 w-8 animate-spin text-muted-foreground mx-auto mb-4" />
+              <p className="text-muted-foreground">Carregando webhooks...</p>
+            </div>
+          ) : webhooks.length === 0 ? (
             <div className="text-center py-8">
               <Webhook className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
               <p className="text-muted-foreground">Nenhum webhook configurado</p>
             </div>
           ) : (
             <div className="space-y-4">
-              {webhooks.map((webhook, index) => (
-                <div key={index} className="border rounded-lg p-4">
+              {webhooks.map((webhook) => (
+                <div key={webhook.id} className="border rounded-lg p-4">
                   <div className="flex items-center justify-between mb-2">
-                    <div className="flex items-center space-x-2">
-                      <h3 className="font-medium">{webhook.url}</h3>
-                      <Badge variant={webhook.active ? 'default' : 'secondary'}>
-                        {webhook.active ? 'Ativo' : 'Inativo'}
-                      </Badge>
+                    <div className="flex items-center space-x-2 flex-1">
+                      {editingWebhook?.id === webhook.id ? (
+                        <div className="flex items-center space-x-2 flex-1">
+                          <Input
+                            value={editingWebhook.url}
+                            onChange={(e) => setEditingWebhook({ ...editingWebhook, url: e.target.value })}
+                            placeholder="https://seu-site.com/webhook"
+                            className="flex-1"
+                          />
+                          <Button
+                            size="sm"
+                            onClick={saveEditWebhook}
+                            disabled={actionLoading === `edit-${webhook.id}`}
+                          >
+                            {actionLoading === `edit-${webhook.id}` ? (
+                              <Loader2 className="h-4 w-4 animate-spin" />
+                            ) : (
+                              'Salvar'
+                            )}
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={cancelEditWebhook}
+                            disabled={actionLoading === `edit-${webhook.id}`}
+                          >
+                            Cancelar
+                          </Button>
+                        </div>
+                      ) : (
+                        <>
+                          <h3 className="font-medium break-all">{webhook.webhook_url}</h3>
+                          <Badge variant={webhook.active ? 'default' : 'secondary'}>
+                            {webhook.active ? 'Ativo' : 'Inativo'}
+                          </Badge>
+                        </>
+                      )}
                     </div>
-                    <div className="flex items-center space-x-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => testWebhook(webhook)}
-                      >
-                        <TestTube className="h-4 w-4 mr-2" />
-                        Testar
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => toggleWebhookActive(index)}
-                      >
-                        {webhook.active ? 'Desativar' : 'Ativar'}
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => removeWebhook(index)}
-                      >
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
-                    </div>
+                    {editingWebhook?.id !== webhook.id && (
+                      <div className="flex items-center space-x-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => testWebhook()}
+                        >
+                          <TestTube className="h-4 w-4 mr-2" />
+                          Testar
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => startEditWebhook(webhook)}
+                        >
+                          <Edit className="h-4 w-4 mr-2" />
+                          Editar
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => toggleWebhookActive(webhook)}
+                          disabled={actionLoading === `toggle-${webhook.id}`}
+                        >
+                          {actionLoading === `toggle-${webhook.id}` ? (
+                            <Loader2 className="h-4 w-4 animate-spin mr-2" />
+                          ) : null}
+                          {webhook.active ? 'Desativar' : 'Ativar'}
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => removeWebhook(webhook.id)}
+                          disabled={actionLoading === `delete-${webhook.id}`}
+                        >
+                          {actionLoading === `delete-${webhook.id}` ? (
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                          ) : (
+                            <Trash2 className="h-4 w-4" />
+                          )}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                   
-                  <div>
-                    <span className="font-medium text-sm">Eventos:</span>
-                    <div className="flex flex-wrap gap-1 mt-1">
-                      {webhook.events.map((event: string) => (
-                        <Badge key={event} variant="outline" className="text-xs">
-                          {event}
-                        </Badge>
-                      ))}
+                  {webhook.created_at && (
+                    <div className="text-sm text-muted-foreground">
+                      Criado em: {new Date(webhook.created_at).toLocaleString('pt-BR')}
                     </div>
-                  </div>
+                  )}
                 </div>
               ))}
             </div>
@@ -197,40 +318,21 @@ export function Webhooks() {
               <Input
                 id="webhook-url"
                 placeholder="https://seu-site.com/webhook"
-                value={newWebhook.url}
-                onChange={(e) => setNewWebhook((prev: WebhookConfig) => ({ ...prev, url: e.target.value }))}
+                value={newWebhookUrl}
+                onChange={(e) => setNewWebhookUrl(e.target.value)}
               />
             </div>
 
-            <div className="space-y-2">
-              <Label>Eventos *</Label>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-                {availableEvents.map((event) => (
-                  <div key={event} className="flex items-center space-x-2">
-                    <Checkbox
-                      id={`event-${event}`}
-                      checked={newWebhook.events.includes(event)}
-                      onCheckedChange={() => toggleEvent(event, true)}
-                    />
-                    <Label htmlFor={`event-${event}`} className="text-sm">
-                      {event}
-                    </Label>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id="webhook-active"
-                checked={newWebhook.active}
-                onCheckedChange={(checked) => setNewWebhook((prev: WebhookConfig) => ({ ...prev, active: checked as boolean }))}
-              />
-              <Label htmlFor="webhook-active">Webhook ativo</Label>
-            </div>
-
-            <Button onClick={addWebhook} className="w-full">
-              <Plus className="mr-2 h-4 w-4" />
+            <Button 
+              onClick={addWebhook} 
+              className="w-full"
+              disabled={actionLoading === 'add'}
+            >
+              {actionLoading === 'add' ? (
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+              ) : (
+                <Plus className="mr-2 h-4 w-4" />
+              )}
               Adicionar Webhook
             </Button>
           </div>
@@ -254,29 +356,18 @@ export function Webhooks() {
             </div>
 
             <div>
-              <h4 className="font-medium">Eventos disponíveis:</h4>
+              <h4 className="font-medium">Configuração:</h4>
               <ul className="list-disc list-inside text-muted-foreground mt-1 space-y-1">
-                <li><code>split.created</code> - Quando um novo split é criado</li>
-                <li><code>split.paid</code> - Quando um split é pago com sucesso</li>
-                <li><code>split.failed</code> - Quando um pagamento de split falha</li>
-                <li><code>contact.created</code> - Quando um novo contato é criado</li>
-                <li><code>contact.updated</code> - Quando um contato é atualizado</li>
-                <li><code>contact.deleted</code> - Quando um contato é excluído</li>
-                <li><code>account.validated</code> - Quando uma conta bancária é validada</li>
-                <li><code>nf.validated</code> - Quando uma nota fiscal é validada</li>
-                <li><code>qr_code.created</code> - Quando um QR code é gerado</li>
+                <li>Configure URLs válidas que possam receber requisições POST</li>
+                <li>Webhooks podem ser ativados ou desativados conforme necessário</li>
+                <li>Use a funcionalidade de teste para verificar a conectividade</li>
+                <li>URLs podem ser editadas a qualquer momento</li>
               </ul>
             </div>
           </div>
         </CardContent>
       </Card>
 
-      <div className="flex justify-end">
-        <Button onClick={saveConfiguration}>
-          <Save className="mr-2 h-4 w-4" />
-          Salvar Configuração
-        </Button>
-      </div>
     </div>
   )
 }
