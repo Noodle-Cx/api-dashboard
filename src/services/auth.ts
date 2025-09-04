@@ -80,7 +80,10 @@ export class AuthService {
 
   async generateAuthHeader(method: string, url: string, body?: any): Promise<{ Authorization: string }> {
     try {
-      const jsonBody = body ? JSON.stringify(body) : ''
+      let jsonBody = body ? JSON.stringify(body) : '{}'
+      if (method == "GET") {
+        jsonBody = "{}"
+      }
       const bodyMd5Hash = this.generateMD5Hash(jsonBody)
       const timestamp = new Date().toISOString()
 

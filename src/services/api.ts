@@ -84,15 +84,15 @@ export class ApiClient {
   }
 
   async getContacts(): Promise<ContactModel[]> {
-    return this.get<ContactModel[]>('/contacts')
+    return this.get<ContactModel[]>('/contacts/')
   }
 
   async createContact(data: CreateContactRequest): Promise<ContactModel> {
-    return this.post<ContactModel>('/contacts', data)
+    return this.post<ContactModel>('/contacts/', data)
   }
 
   async updateContact(data: UpdateContactRequest): Promise<ContactModel> {
-    return this.put<ContactModel>('/contacts', data)
+    return this.put<ContactModel>('/contacts/', data)
   }
 
   async deleteContact(contactId: string): Promise<void> {
@@ -100,19 +100,19 @@ export class ApiClient {
   }
 
   async getSplits(): Promise<Split[]> {
-    return this.get<Split[]>('/splits')
+    return this.get<Split[]>('/split')
   }
 
   async createSplit(data: CreateSplitRequest): Promise<Split> {
-    return this.post<Split>('/splits', data)
+    return this.post<Split>('/split', data)
   }
 
   async paySplit(data: PaySplitRequest): Promise<void> {
-    return this.post<void>('/splits/pay', data)
+    return this.post<void>('/split/pay', data)
   }
 
   async downloadReceipt(splitId: string): Promise<Blob> {
-    const response = await this.client.get(`/splits/${splitId}/receipt`, {
+    const response = await this.client.get(`/split/${splitId}/receipt`, {
       responseType: 'blob'
     })
     return response.data

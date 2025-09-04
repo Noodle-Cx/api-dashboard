@@ -157,7 +157,7 @@ export const ENVIRONMENTS: Environment[] = [
   },
   {
     name: 'Produção',
-    baseUrl: 'https://api.noodle.cx/external'
+    baseUrl: 'https://production.api.noodle.cx/external'
   }
 ]
 

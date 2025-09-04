@@ -98,7 +98,7 @@ sua-chave-privada-aqui
 VITE_API_BASE_URL=https://homolog.api.noodle.cx/external
 
 # Para produção:
-# VITE_API_BASE_URL=https://api.noodle.cx/external
+# VITE_API_BASE_URL=https://production.api.noodle.cx/external
 ```
 
 ### 4. Obtenha suas credenciais
@@ -140,7 +140,7 @@ npm run preview
 O dashboard suporta dois ambientes:
 
 - **Homologação**: `https://homolog.api.noodle.cx/external`
-- **Produção**: `https://api.noodle.cx/external`
+- **Produção**: `https://production.api.noodle.cx/external`
 
 Você pode alternar entre os ambientes usando o seletor no cabeçalho da aplicação ou configurando a variável `VITE_API_BASE_URL`.
 
