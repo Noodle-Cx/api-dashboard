@@ -3,7 +3,6 @@ import { useApi } from '../context/api-context'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
 import { Badge } from '../components/ui/badge'
 import { Skeleton } from '../components/ui/skeleton'
-import { Split, ContactModel } from '../types/api'
 import { formatCurrency } from '../lib/utils'
 import { Split as SplitIcon, Users, DollarSign, Clock } from 'lucide-react'
 
@@ -12,13 +11,13 @@ export function Dashboard() {
 
   const { data: splits, isLoading: splitsLoading } = useQuery({
     queryKey: ['splits'],
-    queryFn: () => apiClient?.get<Split[]>('/split') || Promise.resolve([]),
+    queryFn: () => apiClient?.getSplits() || Promise.resolve([]),
     enabled: !!apiClient
   })
 
   const { data: contacts, isLoading: contactsLoading } = useQuery({
     queryKey: ['contacts'],
-    queryFn: () => apiClient?.get<ContactModel[]>('/contacts') || Promise.resolve([]),
+    queryFn: () => apiClient?.getContacts() || Promise.resolve([]),
     enabled: !!apiClient
   })
 
