@@ -76,7 +76,6 @@ export function Sidebar() {
           alt="Noodle" 
           className="h-8 w-auto mr-3"
         />
-        <span className="text-lg font-semibold">Dashboard</span>
       </div>
       <nav className="flex-1 px-4 py-6 space-y-4 overflow-y-auto">
         {renderNavSection(navigation)}

@@ -40,7 +40,6 @@ function App() {
               alt="Noodle" 
               className="h-8 w-auto"
             />
-            <h1 className="text-xl font-semibold">Noodle Dashboard</h1>
           </div>
           <div className="space-y-4">
             <h2 className="text-lg font-medium text-foreground">Configuração Necessária</h2>
