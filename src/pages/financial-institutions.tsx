@@ -15,7 +15,7 @@ export function FinancialInstitutions() {
 
   const { data: institutions, isLoading, error } = useQuery({
     queryKey: ['financial-institutions', searchTerm],
-    queryFn: () => apiClient?.getFinancialInstitutions(searchTerm || undefined) || Promise.resolve([]),
+    queryFn: () => apiClient?.getFinancialInstitutions() || Promise.resolve([]),
     enabled: !!apiClient
   })
 

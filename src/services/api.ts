@@ -158,6 +158,6 @@ export class ApiClient {
 
     async getFinancialInstitutions(): Promise<FinancialInstitution[]> {
         const response = await this.client.get('/pix/financial_institutions?page=1&page_size=1000')
-        return response.data
+        return response.data.data
     }
 }
