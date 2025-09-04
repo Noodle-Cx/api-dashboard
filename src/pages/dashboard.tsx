@@ -12,7 +12,7 @@ export function Dashboard() {
 
   const { data: splits, isLoading: splitsLoading } = useQuery({
     queryKey: ['splits'],
-    queryFn: () => apiClient?.get<Split[]>('/splits') || Promise.resolve([]),
+    queryFn: () => apiClient?.get<Split[]>('/split') || Promise.resolve([]),
     enabled: !!apiClient
   })
 

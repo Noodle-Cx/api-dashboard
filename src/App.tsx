@@ -72,7 +72,7 @@ function App() {
               <main className="flex-1 overflow-y-auto p-6">
                 <Routes>
                   <Route path="/" element={<Dashboard />} />
-                  <Route path="/splits" element={<Splits />} />
+                  <Route path="/split" element={<Splits />} />
                   <Route path="/contacts" element={<Contacts />} />
                   <Route path="/receipts" element={<Receipts />} />
                   <Route path="/nf-validation" element={<NFValidation />} />
