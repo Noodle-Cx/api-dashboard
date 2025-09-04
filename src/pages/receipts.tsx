@@ -5,7 +5,6 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../co
 import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
-import { Split } from '../types/api'
 import { formatCurrency } from '../lib/utils'
 import { Download, Loader2, Search } from 'lucide-react'
 import { useToast } from '../hooks/use-toast'
@@ -18,7 +17,7 @@ export function Receipts() {
 
   const { data: splits, isLoading } = useQuery({
     queryKey: ['splits'],
-    queryFn: () => apiClient?.get<Split[]>('/split') || Promise.resolve([]),
+    queryFn: () => apiClient?.getSplits() || Promise.resolve([]),
     enabled: !!apiClient
   })
 
@@ -34,16 +33,7 @@ export function Receipts() {
 
     setDownloadingId(splitId)
     try {
-      const response = await fetch(`${apiClient['client'].defaults.baseURL}/receipts/${splitId}`, {
-        method: 'GET',
-        headers: await apiClient['authService'].generateAuthHeader('GET', `/receipts/${splitId}`)
-      })
-
-      if (!response.ok) {
-        throw new Error('Erro ao baixar comprovante')
-      }
-
-      const blob = await response.blob()
+      const blob = await apiClient.downloadReceipt(splitId)
       const url = window.URL.createObjectURL(blob)
       const a = document.createElement('a')
       a.style.display = 'none'
