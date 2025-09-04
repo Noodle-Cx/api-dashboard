@@ -26,13 +26,13 @@ export function Splits() {
     queryKey: ['splits', selectedStatus],
     queryFn: () => {
       const params = selectedStatus !== 'ALL' ? `?status=${selectedStatus}` : ''
-      return apiClient?.get<Split[]>(`/splits${params}`) || Promise.resolve([])
+      return apiClient?.get<Split[]>(`/split${params}`) || Promise.resolve([])
     },
     enabled: !!apiClient
   })
 
   const createSplitMutation = useMutation({
-    mutationFn: (data: SplitReportRequest) => apiClient!.post('/splits', data),
+    mutationFn: (data: SplitReportRequest) => apiClient!.post('/split', data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['splits'] })
       setIsCreateDialogOpen(false)
@@ -51,7 +51,7 @@ export function Splits() {
   })
 
   const paySplitMutation = useMutation({
-    mutationFn: (splitId: string) => apiClient!.post(`/splits/${splitId}/pay`),
+    mutationFn: (splitId: string) => apiClient!.post(`/split/${splitId}/pay`),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['splits'] })
       toast({

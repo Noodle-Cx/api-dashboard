@@ -15,7 +15,7 @@ import {
 
 const navigation = [
   { name: 'Dashboard', href: '/', icon: LayoutDashboard },
-  { name: 'Splits', href: '/splits', icon: Split },
+  { name: 'Splits', href: '/split', icon: Split },
   { name: 'Contatos', href: '/contacts', icon: Users },
   { name: 'Comprovantes', href: '/receipts', icon: Receipt },
 ]

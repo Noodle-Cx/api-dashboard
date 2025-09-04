@@ -18,7 +18,7 @@ export function Receipts() {
 
   const { data: splits, isLoading } = useQuery({
     queryKey: ['splits'],
-    queryFn: () => apiClient?.get<Split[]>('/splits') || Promise.resolve([]),
+    queryFn: () => apiClient?.get<Split[]>('/split') || Promise.resolve([]),
     enabled: !!apiClient
   })
 
