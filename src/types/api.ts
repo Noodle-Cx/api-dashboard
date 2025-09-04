@@ -98,7 +98,7 @@ export interface SplitReportPlatformRequest {
 }
 
 export interface Split {
-  id?: string
+  _id?: string
   tax_id?: string
   payment_batch_name?: string
   report_id?: string
@@ -114,7 +114,7 @@ export interface Split {
 }
 
 export interface SplitPayment {
-  id?: string
+  _id?: string
   split_id?: string
   tax_id?: string
   name?: string

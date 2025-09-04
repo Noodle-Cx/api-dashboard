@@ -115,10 +115,10 @@ export function Dashboard() {
             ) : splits && splits.length > 0 ? (
               <div className="space-y-4">
                 {splits.slice(0, 5).map((split) => (
-                  <div key={split.id} className="flex items-center justify-between">
+                  <div key={split._id} className="flex items-center justify-between">
                     <div className="space-y-1">
                       <p className="text-sm font-medium">
-                        {split.payment_batch_name || `Split ${split.id?.slice(0, 8)}`}
+                        {split.payment_batch_name || `Split ${split._id?.slice(0, 8)}`}
                       </p>
                       <p className="text-xs text-muted-foreground">
                         {split.created_at ? new Date(split.created_at).toLocaleDateString('pt-BR') : 'Data não disponível'}

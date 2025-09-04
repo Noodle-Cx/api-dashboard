@@ -236,9 +236,9 @@ export function Splits() {
               </TableHeader>
               <TableBody>
                 {splits.map((split) => (
-                  <TableRow key={split.id}>
+                  <TableRow key={split._id}>
                     <TableCell className="font-mono text-xs">
-                      {split.id?.slice(0, 8)}...
+                      {split._id?.slice(0, 8)}...
                     </TableCell>
                     <TableCell>
                       {split.payment_batch_name || 'Sem nome'}
@@ -267,7 +267,7 @@ export function Splits() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => split.id && paySplitMutation.mutate(split.id)}
+                            onClick={() => split._id && paySplitMutation.mutate(split._id)}
                             disabled={paySplitMutation.isPending}
                           >
                             <Play className="h-4 w-4" />
@@ -300,7 +300,7 @@ export function Splits() {
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <Label>ID</Label>
-                  <p className="text-sm font-mono">{selectedSplit.id}</p>
+                  <p className="text-sm font-mono">{selectedSplit._id}</p>
                 </div>
                 <div>
                   <Label>Status</Label>

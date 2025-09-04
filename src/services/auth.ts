@@ -83,6 +83,9 @@ export class AuthService {
       let jsonBody = body ? JSON.stringify(body) : '{}'
       if (method == "GET") {
         jsonBody = "{}"
+        if (body && Object.keys(body).length > 0) {
+          url = url + '?' + new URLSearchParams(body as any).toString();
+        }
       }
       const bodyMd5Hash = this.generateMD5Hash(jsonBody)
       const timestamp = new Date().toISOString()
