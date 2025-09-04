@@ -59,7 +59,7 @@ export function AccountValidation() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    
+
     if (!formData.pixKey && !formData.account) {
       toast({
         title: 'Dados obrigatórios',
@@ -122,17 +122,15 @@ export function AccountValidation() {
                 <Label htmlFor="validateOwnership">Validar propriedade da conta</Label>
               </div>
 
-              {formData.validateOwnership && (
-                <div className="space-y-2">
-                  <Label htmlFor="taxId">CPF/CNPJ do Titular *</Label>
-                  <Input
-                    id="taxId"
-                    placeholder="000.000.000-00 ou 00.000.000/0000-00"
-                    value={formData.taxId}
-                    onChange={(e) => handleInputChange('taxId', e.target.value)}
-                  />
-                </div>
-              )}
+              <div className="space-y-2">
+                <Label htmlFor="taxId">CPF/CNPJ do Titular *</Label>
+                <Input
+                  id="taxId"
+                  placeholder="000.000.000-00 ou 00.000.000/0000-00"
+                  value={formData.taxId}
+                  onChange={(e) => handleInputChange('taxId', e.target.value)}
+                />
+              </div>
 
               <div className="space-y-2">
                 <Label htmlFor="name">Nome do Titular</Label>
@@ -246,8 +244,8 @@ export function AccountValidation() {
               </div>
             </div>
 
-            <Button 
-              type="submit" 
+            <Button
+              type="submit"
               disabled={validateAccountMutation.isPending}
               className="w-full"
             >

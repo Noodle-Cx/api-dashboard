@@ -65,24 +65,30 @@ export function NFValidation() {
   }
 
   const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault()
+    e.preventDefault();
     if (!selectedFile) {
       toast({
         title: 'Arquivo obrigatório',
         description: 'Selecione um arquivo PDF da nota fiscal',
         variant: 'destructive'
-      })
-      return
+      });
+      return;
     }
 
-    const data = new FormData()
-    data.append('file', selectedFile)
-    Object.entries(formData).forEach(([key, value]) => {
-      if (value) data.append(key, value)
-    })
+    const data = new FormData();
 
-    validateNFMutation.mutate(data)
-  }
+    data.append('file', selectedFile);
+
+    const nfData = Object.entries(formData).reduce((acc, [key, value]) => {
+      if (value !== '' && value !== null && value !== undefined) {
+        acc[key] = value;
+      }
+      return acc;
+    }, {} as { [key: string]: string });
+
+    data.append('data', JSON.stringify(nfData));
+    validateNFMutation.mutate(data);
+  };
 
   return (
     <div className="space-y-6">

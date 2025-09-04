@@ -24,12 +24,12 @@ export function Contacts() {
 
   const { data: contacts, isLoading } = useQuery({
     queryKey: ['contacts'],
-    queryFn: () => apiClient?.get<ContactModel[]>('/contacts') || Promise.resolve([]),
+    queryFn: () => apiClient?.getContacts() || Promise.resolve([]),
     enabled: !!apiClient
   })
 
   const createContactMutation = useMutation({
-    mutationFn: (data: CreateContactRequest) => apiClient!.post('/contacts', data),
+    mutationFn: (data: CreateContactRequest) => apiClient!.createContact(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contacts'] })
       setIsCreateDialogOpen(false)
@@ -38,17 +38,17 @@ export function Contacts() {
         description: 'O contato foi adicionado ao sistema.'
       })
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: 'Erro ao criar contato',
-        description: error.detail || 'Ocorreu um erro inesperado',
+        description: (error as { detail?: string })?.detail || 'Ocorreu um erro inesperado',
         variant: 'destructive'
       })
     }
   })
 
   const updateEmailMutation = useMutation({
-    mutationFn: (data: UpdateEmailRequest) => apiClient!.put('/contacts/email', data),
+    mutationFn: (data: UpdateEmailRequest) => apiClient!.updateContactEmail(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contacts'] })
       setEditingContact(null)
@@ -57,17 +57,17 @@ export function Contacts() {
         description: 'O email do contato foi atualizado.'
       })
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: 'Erro ao atualizar email',
-        description: error.detail || 'Ocorreu um erro inesperado',
+        description: (error as { detail?: string })?.detail || 'Ocorreu um erro inesperado',
         variant: 'destructive'
       })
     }
   })
 
   const deleteContactMutation = useMutation({
-    mutationFn: (contactId: string) => apiClient!.delete(`/contacts/${contactId}`),
+    mutationFn: (contactId: string) => apiClient!.deleteContact(contactId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['contacts'] })
       toast({
@@ -75,10 +75,10 @@ export function Contacts() {
         description: 'O contato foi removido do sistema.'
       })
     },
-    onError: (error: any) => {
+    onError: (error: unknown) => {
       toast({
         title: 'Erro ao excluir contato',
-        description: error.detail || 'Ocorreu um erro inesperado',
+        description: (error as { detail?: string })?.detail || 'Ocorreu um erro inesperado',
         variant: 'destructive'
       })
     }

@@ -11,7 +11,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '.
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../components/ui/dropdown-menu'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
-import { Split, SplitPayment, SplitReportRequest, StatusSplitEnum } from '../types/api'
+import { Split, SplitPayment, CreateSplitRequest, StatusSplitEnum } from '../types/api'
 import { formatCurrency } from '../lib/utils'
 import { Plus, Eye, Play, Loader2, Filter, Search, MoreHorizontal } from 'lucide-react'
 import { useToast } from '../hooks/use-toast'
@@ -28,10 +28,7 @@ export function Splits() {
 
   const { data: splits, isLoading } = useQuery({
     queryKey: ['splits', selectedStatus],
-    queryFn: () => {
-      const params = selectedStatus !== 'ALL' ? `?status=${selectedStatus}` : ''
-      return apiClient?.get<Split[]>(`/splits${params}`) || Promise.resolve([])
-    },
+    queryFn: () => apiClient?.getSplits() || Promise.resolve([]),
     enabled: !!apiClient
   })
 
@@ -42,7 +39,7 @@ export function Splits() {
   })
 
   const createSplitMutation = useMutation({
-    mutationFn: (data: SplitReportRequest) => apiClient!.post('/splits', data),
+    mutationFn: (data: CreateSplitRequest) => apiClient!.createSplit(data),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['splits'] })
       setIsCreateDialogOpen(false)
@@ -54,14 +51,14 @@ export function Splits() {
     onError: (error: unknown) => {
       toast({
         title: 'Erro ao criar split',
-        description: (error as { detail?: string }).detail || 'Ocorreu um erro inesperado',
+        description: (error as { detail?: string })?.detail || 'Ocorreu um erro inesperado',
         variant: 'destructive'
       })
     }
   })
 
   const paySplitMutation = useMutation({
-    mutationFn: (splitId: string) => apiClient!.post(`/splits/${splitId}/pay`),
+    mutationFn: (splitId: string) => apiClient!.paySplit(splitId),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['splits'] })
       toast({
@@ -72,7 +69,7 @@ export function Splits() {
     onError: (error: unknown) => {
       toast({
         title: 'Erro ao pagar split',
-        description: (error as { detail?: string }).detail || 'Ocorreu um erro inesperado',
+        description: (error as { detail?: string })?.detail || 'Ocorreu um erro inesperado',
         variant: 'destructive'
       })
     }
@@ -127,7 +124,7 @@ export function Splits() {
     onError: (error: unknown) => {
       toast({
         title: 'Erro',
-        description: (error as { detail?: string }).detail || 'Erro ao marcar como pendente',
+        description: (error as { detail?: string })?.detail || 'Erro ao marcar como pendente',
         variant: 'destructive'
       })
     }
@@ -137,12 +134,12 @@ export function Splits() {
     event.preventDefault()
     const formData = new FormData(event.currentTarget)
     
-    const splitData: SplitReportRequest = {
-      taxId: formData.get('taxId') as string,
-      paymentBatchName: formData.get('paymentBatchName') as string,
+    const splitData: CreateSplitRequest = {
+      tax_id: formData.get('taxId') as string,
+      payment_batch_name: formData.get('paymentBatchName') as string,
       amount: parseFloat(formData.get('amount') as string),
-      dateStart: formData.get('dateStart') as string,
-      dateEnd: formData.get('dateEnd') as string,
+      date_start: formData.get('dateStart') as string,
+      date_end: formData.get('dateEnd') as string,
       payments: []
     }
 
@@ -334,9 +331,9 @@ export function Splits() {
               </TableHeader>
               <TableBody>
                 {splits.map((split) => (
-                  <TableRow key={split.id}>
+                  <TableRow key={split._id}>
                     <TableCell className="font-mono text-xs">
-                      {split.id?.slice(0, 8)}...
+                      {split._id?.slice(0, 8)}...
                     </TableCell>
                     <TableCell>
                       {split.payment_batch_name || 'Sem nome'}
@@ -365,7 +362,7 @@ export function Splits() {
                           <Button
                             variant="outline"
                             size="sm"
-                            onClick={() => split.id && paySplitMutation.mutate(split.id)}
+                            onClick={() => split._id && paySplitMutation.mutate(split._id)}
                             disabled={paySplitMutation.isPending}
                           >
                             <Play className="h-4 w-4" />
@@ -404,7 +401,7 @@ export function Splits() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label>ID</Label>
-                    <p className="text-sm font-mono">{selectedSplit.id}</p>
+                    <p className="text-sm font-mono">{selectedSplit._id}</p>
                   </div>
                   <div>
                     <Label>Status</Label>

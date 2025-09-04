@@ -205,9 +205,9 @@ export function Settings() {
               <div className="bg-muted p-3 rounded-md font-mono text-sm space-y-1">
                 <div>VITE_USER_ID=seu-user-id</div>
                 <div>VITE_API_KEY=sua-api-key</div>
-                <div>VITE_PRIVATE_KEY_PEM="-----BEGIN EC PRIVATE KEY-----</div>
+                <div>VITE_PRIVATE_KEY_PEM="-----BEGIN PRIVATE KEY-----</div>
                 <div>sua-chave-privada-aqui</div>
-                <div>-----END EC PRIVATE KEY-----"</div>
+                <div>-----END PRIVATE KEY-----"</div>
                 <div>VITE_API_BASE_URL=https://homolog.api.noodle.cx/external</div>
               </div>
             </div>

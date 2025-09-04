@@ -53,28 +53,52 @@ npm install
 
 ### 3. Configure as variáveis de ambiente
 
+#### Para Desenvolvimento Local:
+
 Copie o arquivo `.env.example` para `.env`:
 
 ```bash
 cp .env.example .env
 ```
 
-Edite o arquivo `.env` com suas credenciais:
+Edite o arquivo `.env` com suas credenciais de desenvolvimento/homologação.
+
+#### Para Produção:
+
+Use o arquivo de exemplo específico para produção:
+
+```bash
+cp .env.production.example .env
+```
+
+Edite o arquivo `.env` com suas credenciais de produção.
+
+#### Para Homologação:
+
+Use o arquivo de exemplo específico para homologação:
+
+```bash
+cp .env.homolog.example .env
+```
+
+Edite o arquivo `.env` com suas credenciais de homologação.
+
+#### Estrutura das Variáveis:
 
 ```env
 # Configuração da API
 VITE_USER_ID=seu-user-id
 VITE_API_KEY=sua-api-key
-VITE_PRIVATE_KEY_PEM="-----BEGIN EC PRIVATE KEY-----
+VITE_PRIVATE_KEY_PEM="-----BEGIN PRIVATE KEY-----
 sua-chave-privada-aqui
------END EC PRIVATE KEY-----"
+-----END PRIVATE KEY-----"
 
 # URLs dos ambientes
 # Para homologação:
 VITE_API_BASE_URL=https://homolog.api.noodle.cx/external
 
 # Para produção:
-# VITE_API_BASE_URL=https://api.noodle.cx/external
+# VITE_API_BASE_URL=https://production.api.noodle.cx/external
 ```
 
 ### 4. Obtenha suas credenciais
@@ -116,7 +140,7 @@ npm run preview
 O dashboard suporta dois ambientes:
 
 - **Homologação**: `https://homolog.api.noodle.cx/external`
-- **Produção**: `https://api.noodle.cx/external`
+- **Produção**: `https://production.api.noodle.cx/external`
 
 Você pode alternar entre os ambientes usando o seletor no cabeçalho da aplicação ou configurando a variável `VITE_API_BASE_URL`.
 
@@ -143,6 +167,73 @@ O dashboard implementa autenticação JWT com assinatura ES256 usando chave priv
 2. Cria um timestamp UTC no formato ISO
 3. Assina o payload com a chave privada EC
 4. Adiciona os headers de autorização automaticamente
+
+### 🔑 Formatos de Chave Privada EC
+
+⚠️ **Importante**: O sistema de autenticação requer chaves privadas EC no formato **PKCS#8**, não SEC1.
+
+#### Identificando o Formato da Chave:
+
+**Formato SEC1 (NÃO compatível):**
+```
+-----BEGIN EC PRIVATE KEY-----
+MHcCAQEEIO8Bh+h4TkpoA1yVa0V1lX85UeAnXd2bmgFs9k67X4UKoAoGCCqGSM49
+AwEHoUQDQgAE2hsBhwR3Od4CgBnT/DVZH+SBsyn74IMsBdmcjYZOJIbVySYYSQGq
+C5jvT8zoE5GDlQEHX0j7vKGrZO4YXnwlxQ==
+-----END EC PRIVATE KEY-----
+```
+
+**Formato PKCS#8 (Compatível):**
+```
+-----BEGIN PRIVATE KEY-----
+MIGHAgEAMBMGByqGSM49AgEGCCqGSM49AwEHBG0wawIBAQQg7wGH6HhOSmgDXJVr
+RXWVfzlR4Cdd3ZuaAWz2TrtfhQqhRANCAATaGwGHBHc53gKAGdP8NVkf5IGzKfvg
+gywF2ZyNhk4khtXJJhhJAaoLmO9PzOgTkYOVAQdfSPu8oatk7hhefCXF
+-----END PRIVATE KEY-----
+```
+
+#### Convertendo SEC1 para PKCS#8:
+
+Se você recebeu uma chave no formato SEC1, siga estes passos para convertê-la:
+
+**1. Salve a chave SEC1 em um arquivo temporário:**
+```bash
+# Crie um arquivo com sua chave SEC1
+cat > ec_private_key_sec1.pem << 'EOF'
+-----BEGIN EC PRIVATE KEY-----
+SUA_CHAVE_SEC1_AQUI
+-----END EC PRIVATE KEY-----
+EOF
+```
+
+**2. Converta para PKCS#8 usando OpenSSL:**
+```bash
+openssl pkcs8 -topk8 -inform PEM -outform PEM -nocrypt \
+  -in ec_private_key_sec1.pem \
+  -out ec_private_key_pkcs8.pem
+```
+
+**3. Use a chave convertida no seu .env:**
+```bash
+# Visualize a chave convertida
+cat ec_private_key_pkcs8.pem
+
+# Copie o conteúdo para seu arquivo .env
+# A chave deve começar com -----BEGIN PRIVATE KEY-----
+```
+
+**4. Limpe os arquivos temporários:**
+```bash
+rm ec_private_key_sec1.pem ec_private_key_pkcs8.pem
+```
+
+#### Sintomas de Formato Incorreto:
+
+Se você estiver usando uma chave SEC1, verá estes erros no console do navegador:
+- `Erro ao gerar token JWT: DataError`
+- `InvalidCharacterError: Failed to execute 'atob'`
+
+A conversão para PKCS#8 resolve esses problemas de autenticação.
 
 ## 📖 Uso
 
