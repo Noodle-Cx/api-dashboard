@@ -178,6 +178,10 @@ export interface PaySplitRequest {
   split_id: string
 }
 
+export interface SetWithholdRequest {
+  withhold: boolean
+}
+
 export interface UpdateContactRequest {
   contact_id?: string
   tax_id?: string

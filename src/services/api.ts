@@ -4,6 +4,7 @@ import {
     ApiError,
     ContactModel,
     Split,
+    SplitPayment,
     CreateSplitRequest,
     CreateContactRequest,
     UpdateContactRequest,
@@ -132,6 +133,22 @@ export class ApiClient {
 
     async createSplit(data: CreateSplitRequest): Promise<Split> {
         return this.post<Split>('/split', data)
+    }
+
+    async getSplitPayments(splitId: string): Promise<SplitPayment[]> {
+        return this.get<SplitPayment[]>(`/split/${splitId}/payments`)
+    }
+
+    async setPaymentWithhold(paymentId: string, withhold: boolean): Promise<SplitPayment> {
+        return this.post<SplitPayment>(`/split/payments/${paymentId}/withhold`, { withhold })
+    }
+
+    async setPaymentAsPaid(paymentId: string): Promise<SplitPayment> {
+        return this.post<SplitPayment>(`/split/payments/${paymentId}/paid`)
+    }
+
+    async setPaymentAsPending(paymentId: string): Promise<SplitPayment> {
+        return this.post<SplitPayment>(`/split/payments/${paymentId}/pending`)
     }
 
     async paySplit(splitId: string): Promise<void> {
