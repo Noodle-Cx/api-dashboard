@@ -488,7 +488,7 @@ export function Splits() {
                       </TableHeader>
                       <TableBody>
                         {filteredPayments.map((payment) => (
-                          <TableRow key={payment.id}>
+                          <TableRow key={payment._id}>
                             <TableCell className="font-medium">
                               {payment.name || '-'}
                             </TableCell>
@@ -506,37 +506,37 @@ export function Splits() {
                                 <DropdownMenuContent align="end">
                                   {payment.status !== 'on_hold' ? (
                                     <DropdownMenuItem
-                                      onClick={() => setPaymentWithholdMutation.mutate({
-                                        paymentId: payment.id!,
+                                      onClick={() => payment._id && setPaymentWithholdMutation.mutate({
+                                        paymentId: payment._id,
                                         withhold: true
                                       })}
-                                      disabled={setPaymentWithholdMutation.isPending}
+                                      disabled={setPaymentWithholdMutation.isPending || !payment._id}
                                     >
                                       Reter Pagamento
                                     </DropdownMenuItem>
                                   ) : (
                                     <DropdownMenuItem
-                                      onClick={() => setPaymentWithholdMutation.mutate({
-                                        paymentId: payment.id!,
+                                      onClick={() => payment._id && setPaymentWithholdMutation.mutate({
+                                        paymentId: payment._id,
                                         withhold: false
                                       })}
-                                      disabled={setPaymentWithholdMutation.isPending}
+                                      disabled={setPaymentWithholdMutation.isPending || !payment._id}
                                     >
                                       Liberar Pagamento
                                     </DropdownMenuItem>
                                   )}
                                   {payment.status !== 'paid' && (
                                     <DropdownMenuItem
-                                      onClick={() => setPaymentAsPaidMutation.mutate(payment.id!)}
-                                      disabled={setPaymentAsPaidMutation.isPending}
+                                      onClick={() => payment._id && setPaymentAsPaidMutation.mutate(payment._id)}
+                                      disabled={setPaymentAsPaidMutation.isPending || !payment._id}
                                     >
                                       Marcar como Pago
                                     </DropdownMenuItem>
                                   )}
                                   {payment.status === 'paid' && (
                                     <DropdownMenuItem
-                                      onClick={() => setPaymentAsPendingMutation.mutate(payment.id!)}
-                                      disabled={setPaymentAsPendingMutation.isPending}
+                                      onClick={() => payment._id && setPaymentAsPendingMutation.mutate(payment._id)}
+                                      disabled={setPaymentAsPendingMutation.isPending || !payment._id}
                                     >
                                       Marcar como Pendente
                                     </DropdownMenuItem>
