@@ -27,6 +27,42 @@ Se nosso cliente desejar publicar seu próprio dashboard, ele **precisa implemen
 - **Gestão de Contatos**: Cadastro e gerenciamento de beneficiários
 - **Relatórios**: Comprovantes e extratos de pagamentos
 
+## 📸 Interface do Dashboard
+
+O dashboard oferece uma interface intuitiva e moderna para gerenciar todas as funcionalidades da API Externa da Noodle:
+
+### Tela Principal
+![Dashboard Principal](https://raw.githubusercontent.com/Noodle-Cx/api-docs/main/images/dashboard/dashboard-home.png)
+*Visão geral com estatísticas e acesso rápido às funcionalidades principais*
+
+### Gerenciamento de Splits
+![Lista de Splits](https://raw.githubusercontent.com/Noodle-Cx/api-docs/main/images/dashboard/splits-list.png)
+*Interface para criar e gerenciar lotes de pagamento*
+
+### Gestão de Contatos
+![Lista de Contatos](https://raw.githubusercontent.com/Noodle-Cx/api-docs/main/images/dashboard/contacts-list.png)
+*Cadastro e gerenciamento de beneficiários*
+
+### Validação de Documentos
+![Validação de Nota Fiscal](https://raw.githubusercontent.com/Noodle-Cx/api-docs/main/images/dashboard/nf-validation.png)
+*Upload e validação de Notas Fiscais em PDF*
+
+### Validação de Contas Bancárias
+![Validação de Conta](https://raw.githubusercontent.com/Noodle-Cx/api-docs/main/images/dashboard/account-validation.png)
+*Verificação de contas bancárias e chaves PIX*
+
+### Geração de QR Codes PIX
+![Gerador de QR Codes](https://raw.githubusercontent.com/Noodle-Cx/api-docs/main/images/dashboard/qr-codes-generator.png)
+*Criação de códigos PIX dinâmicos e estáticos*
+
+### Configuração de Webhooks
+![Configuração de Webhooks](https://raw.githubusercontent.com/Noodle-Cx/api-docs/main/images/dashboard/webhooks-config.png)
+*Setup de notificações em tempo real*
+
+### Consulta de Instituições Financeiras
+![Instituições Financeiras](https://raw.githubusercontent.com/Noodle-Cx/api-docs/main/images/dashboard/financial-institutions.png)
+*Base de dados de bancos e instituições financeiras*
+
 ## 🔑 Como Obter Acesso
 
 Para utilizar este dashboard e a API da Noodle, você precisa:
