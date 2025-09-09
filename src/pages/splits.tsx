@@ -13,7 +13,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
 import { Split, SplitPayment, CreateSplitRequest, StatusSplitEnum } from '../types/api'
 import { formatCurrency } from '../lib/utils'
-import { Plus, Eye, Play, Loader2, Filter, Search, MoreHorizontal } from 'lucide-react'
+import { Plus, Eye, Play, Loader2, Filter, Search, MoreHorizontal, Download } from 'lucide-react'
 import { useToast } from '../hooks/use-toast'
 
 export function Splits() {
@@ -25,6 +25,8 @@ export function Splits() {
   const [selectedSplit, setSelectedSplit] = useState<Split | null>(null)
   const [paymentStatusFilter, setPaymentStatusFilter] = useState<string>('all')
   const [paymentSearch, setPaymentSearch] = useState('')
+  const [downloadingSplitReceipt, setDownloadingSplitReceipt] = useState(false)
+  const [downloadingPaymentId, setDownloadingPaymentId] = useState<string | null>(null)
 
   const { data: splits, isLoading } = useQuery({
     queryKey: ['splits', selectedStatus],
@@ -177,6 +179,55 @@ export function Splits() {
   const formatDate = (date: string | null | undefined) => {
     if (!date) return '-'
     return new Date(date).toLocaleDateString('pt-BR')
+  }
+
+  const handleDownloadSplitReceipt = async () => {
+    if (!apiClient || !selectedSplit) return
+    const splitId = selectedSplit.id || selectedSplit._id
+    if (!splitId) return
+
+    setDownloadingSplitReceipt(true)
+    try {
+      const blob = await apiClient.downloadReceipt(splitId)
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.style.display = 'none'
+      a.href = url
+      a.download = `comprovante-${splitId}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+      toast({ title: 'Comprovante baixado', description: 'O comprovante do split foi baixado com sucesso.' })
+    } catch (error) {
+      console.error('Erro ao baixar comprovante do split:', error)
+      toast({ title: 'Erro ao baixar comprovante', description: 'Não foi possível baixar o comprovante do split.', variant: 'destructive' })
+    } finally {
+      setDownloadingSplitReceipt(false)
+    }
+  }
+
+  const handleDownloadPaymentReceipt = async (paymentId?: string) => {
+    if (!apiClient || !paymentId) return
+    setDownloadingPaymentId(paymentId)
+    try {
+      const blob = await apiClient.downloadPaymentReceipt(paymentId)
+      const url = window.URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.style.display = 'none'
+      a.href = url
+      a.download = `comprovante-${paymentId}.pdf`
+      document.body.appendChild(a)
+      a.click()
+      window.URL.revokeObjectURL(url)
+      document.body.removeChild(a)
+      toast({ title: 'Comprovante baixado', description: 'O comprovante do pagamento foi baixado com sucesso.' })
+    } catch (error) {
+      console.error('Erro ao baixar comprovante do pagamento:', error)
+      toast({ title: 'Endpoint indisponível', description: 'Não foi possível gerar o comprovante do pagamento (verifique se o endpoint existe).', variant: 'destructive' })
+    } finally {
+      setDownloadingPaymentId(null)
+    }
   }
 
   const filteredPayments = splitPayments?.filter(payment => {
@@ -449,19 +500,27 @@ export function Splits() {
                       />
                     </div>
                   </div>
-                  <Select value={paymentStatusFilter} onValueChange={setPaymentStatusFilter}>
-                    <SelectTrigger className="w-[180px]">
-                      <Filter className="mr-2 h-4 w-4" />
-                      <SelectValue placeholder="Filtrar por status" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      <SelectItem value="all">Todos os status</SelectItem>
-                      <SelectItem value="pending">Pendente</SelectItem>
-                      <SelectItem value="paid">Pago</SelectItem>
-                      <SelectItem value="on_hold">Retido</SelectItem>
-                      <SelectItem value="error">Erro</SelectItem>
-                    </SelectContent>
-                  </Select>
+                  <div className="flex items-center gap-2">
+                    <Select value={paymentStatusFilter} onValueChange={setPaymentStatusFilter}>
+                      <SelectTrigger className="w-[180px]">
+                        <Filter className="mr-2 h-4 w-4" />
+                        <SelectValue placeholder="Filtrar por status" />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="all">Todos os status</SelectItem>
+                        <SelectItem value="pending">Pendente</SelectItem>
+                        <SelectItem value="paid">Pago</SelectItem>
+                        <SelectItem value="on_hold">Retido</SelectItem>
+                        <SelectItem value="error">Erro</SelectItem>
+                      </SelectContent>
+                    </Select>
+                    {selectedSplit?.status === 'COMPLETED' && (
+                      <Button variant="outline" onClick={handleDownloadSplitReceipt} disabled={downloadingSplitReceipt}>
+                        {downloadingSplitReceipt ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
+                        Baixar Comprovante do Split
+                      </Button>
+                    )}
+                  </div>
                 </div>
 
                 {isLoadingPayments ? (
@@ -534,12 +593,20 @@ export function Splits() {
                                     </DropdownMenuItem>
                                   )}
                                   {payment.status === 'paid' && (
-                                    <DropdownMenuItem
-                                      onClick={() => payment._id && setPaymentAsPendingMutation.mutate(payment._id)}
-                                      disabled={setPaymentAsPendingMutation.isPending || !payment._id}
-                                    >
-                                      Marcar como Pendente
-                                    </DropdownMenuItem>
+                                    <>
+                                      <DropdownMenuItem
+                                        onClick={() => payment._id && setPaymentAsPendingMutation.mutate(payment._id)}
+                                        disabled={setPaymentAsPendingMutation.isPending || !payment._id}
+                                      >
+                                        Marcar como Pendente
+                                      </DropdownMenuItem>
+                                      <DropdownMenuItem
+                                        onClick={() => handleDownloadPaymentReceipt(payment._id)}
+                                        disabled={downloadingPaymentId === payment._id || !payment._id}
+                                      >
+                                        {downloadingPaymentId === payment._id ? 'Gerando Comprovante...' : 'Gerar Comprovante'}
+                                      </DropdownMenuItem>
+                                    </>
                                   )}
                                 </DropdownMenuContent>
                               </DropdownMenu>

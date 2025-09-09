@@ -162,6 +162,13 @@ export class ApiClient {
         return response.data
     }
 
+    async downloadPaymentReceipt(paymentId: string): Promise<Blob> {
+        const response = await this.client.get(`/split/payments/${paymentId}/receipt`, {
+            responseType: 'blob'
+        })
+        return response.data
+    }
+
     async validateNF(data: FormData): Promise<NFValidationResponse> {
         const response = await this.client.post('/validate/nf', data)
         return response.data
