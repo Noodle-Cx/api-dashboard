@@ -6,6 +6,7 @@ import { Button } from '../components/ui/button'
 import { Input } from '../components/ui/input'
 import { Label } from '../components/ui/label'
 import { Badge } from '../components/ui/badge'
+import { Checkbox } from '../components/ui/checkbox'
 import { useToast } from '../hooks/use-toast'
 import { Upload, FileText, CheckCircle, XCircle, Loader2 } from 'lucide-react'
 import { NFValidationResponse } from '../types/api'
@@ -18,10 +19,31 @@ export function NFValidation() {
   const [formData, setFormData] = useState({
     total_amount: '',
     supplier_name: '',
-    supplier_document: '',
-    invoice_number: '',
-    issue_date: ''
+    supplier_tax_id: '',
+    supplier_address: '',
+    invoice_id: '',
+    invoice_date: '',
+    due_date: '',
+    receiver_name: '',
+    receiver_email: '',
+    receiver_tax_id: ''
   })
+
+  const [includeFields, setIncludeFields] = useState<Record<string, boolean>>({
+    total_amount: false,
+    supplier_name: false,
+    supplier_tax_id: false,
+    supplier_address: false,
+    invoice_id: false,
+    invoice_date: false,
+    due_date: false,
+    receiver_name: false,
+    receiver_email: false,
+    receiver_tax_id: false,
+  })
+
+  const setAll = (value: boolean) =>
+    setIncludeFields(Object.fromEntries(Object.keys(includeFields).map(k => [k, value])) as Record<string, boolean>)
 
   const validateNFMutation = useMutation({
     mutationFn: async (data: FormData) => {
@@ -80,8 +102,8 @@ export function NFValidation() {
     data.append('file', selectedFile);
 
     const nfData = Object.entries(formData).reduce((acc, [key, value]) => {
-      if (value !== '' && value !== null && value !== undefined) {
-        acc[key] = value;
+      if (includeFields[key] && value !== '' && value !== null && value !== undefined) {
+        acc[key] = value as string;
       }
       return acc;
     }, {} as { [key: string]: string });
@@ -127,55 +149,222 @@ export function NFValidation() {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div className="space-y-2">
-                <Label htmlFor="total_amount">Valor Total</Label>
-                <Input
-                  id="total_amount"
-                  placeholder="Ex: 1500.50"
-                  value={formData.total_amount}
-                  onChange={(e) => handleInputChange('total_amount', e.target.value)}
-                />
+            <div className="space-y-4">
+              <div className="flex gap-2">
+                <Button type="button" variant="secondary" onClick={() => setAll(true)}>
+                  Selecionar todos
+                </Button>
+                <Button type="button" variant="outline" onClick={() => setAll(false)}>
+                  Desmarcar todos
+                </Button>
               </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="supplier_name">Nome do Fornecedor</Label>
-                <Input
-                  id="supplier_name"
-                  placeholder="Nome da empresa"
-                  value={formData.supplier_name}
-                  onChange={(e) => handleInputChange('supplier_name', e.target.value)}
-                />
-              </div>
+              <div className="space-y-6">
+                <div>
+                  <h3 className="text-lg font-medium mb-4">Dados da Nota Fiscal</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="invoice_id">Número da Nota</Label>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            checked={includeFields.invoice_id}
+                            onCheckedChange={(checked) => setIncludeFields(prev => ({ ...prev, invoice_id: !!checked }))}
+                          />
+                          <span className="text-sm text-muted-foreground">Enviar</span>
+                        </div>
+                      </div>
+                      <Input
+                        id="invoice_id"
+                        placeholder="Número da NF"
+                        value={formData.invoice_id}
+                        onChange={(e) => handleInputChange('invoice_id', e.target.value)}
+                      />
+                    </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="supplier_document">Documento do Fornecedor</Label>
-                <Input
-                  id="supplier_document"
-                  placeholder="CPF ou CNPJ"
-                  value={formData.supplier_document}
-                  onChange={(e) => handleInputChange('supplier_document', e.target.value)}
-                />
-              </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="invoice_date">Data de Emissão</Label>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            checked={includeFields.invoice_date}
+                            onCheckedChange={(checked) => setIncludeFields(prev => ({ ...prev, invoice_date: !!checked }))}
+                          />
+                          <span className="text-sm text-muted-foreground">Enviar</span>
+                        </div>
+                      </div>
+                      <Input
+                        id="invoice_date"
+                        type="date"
+                        value={formData.invoice_date}
+                        onChange={(e) => handleInputChange('invoice_date', e.target.value)}
+                      />
+                    </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="invoice_number">Número da Nota</Label>
-                <Input
-                  id="invoice_number"
-                  placeholder="Número da NF"
-                  value={formData.invoice_number}
-                  onChange={(e) => handleInputChange('invoice_number', e.target.value)}
-                />
-              </div>
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="due_date">Data de Vencimento</Label>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            checked={includeFields.due_date}
+                            onCheckedChange={(checked) => setIncludeFields(prev => ({ ...prev, due_date: !!checked }))}
+                          />
+                          <span className="text-sm text-muted-foreground">Enviar</span>
+                        </div>
+                      </div>
+                      <Input
+                        id="due_date"
+                        type="date"
+                        value={formData.due_date}
+                        onChange={(e) => handleInputChange('due_date', e.target.value)}
+                      />
+                    </div>
 
-              <div className="space-y-2">
-                <Label htmlFor="issue_date">Data de Emissão</Label>
-                <Input
-                  id="issue_date"
-                  type="date"
-                  value={formData.issue_date}
-                  onChange={(e) => handleInputChange('issue_date', e.target.value)}
-                />
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="total_amount">Valor Total</Label>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            checked={includeFields.total_amount}
+                            onCheckedChange={(checked) => setIncludeFields(prev => ({ ...prev, total_amount: !!checked }))}
+                          />
+                          <span className="text-sm text-muted-foreground">Enviar</span>
+                        </div>
+                      </div>
+                      <Input
+                        id="total_amount"
+                        placeholder="Ex: 1500.50"
+                        value={formData.total_amount}
+                        onChange={(e) => handleInputChange('total_amount', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-medium mb-4">Cedente (Fornecedor)</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="supplier_name">Nome do Fornecedor</Label>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            checked={includeFields.supplier_name}
+                            onCheckedChange={(checked) => setIncludeFields(prev => ({ ...prev, supplier_name: !!checked }))}
+                          />
+                          <span className="text-sm text-muted-foreground">Enviar</span>
+                        </div>
+                      </div>
+                      <Input
+                        id="supplier_name"
+                        placeholder="Nome da empresa"
+                        value={formData.supplier_name}
+                        onChange={(e) => handleInputChange('supplier_name', e.target.value)}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="supplier_tax_id">Documento do Fornecedor (CNPJ/CPF)</Label>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            checked={includeFields.supplier_tax_id}
+                            onCheckedChange={(checked) => setIncludeFields(prev => ({ ...prev, supplier_tax_id: !!checked }))}
+                          />
+                          <span className="text-sm text-muted-foreground">Enviar</span>
+                        </div>
+                      </div>
+                      <Input
+                        id="supplier_tax_id"
+                        placeholder="CNPJ/CPF"
+                        value={formData.supplier_tax_id}
+                        onChange={(e) => handleInputChange('supplier_tax_id', e.target.value)}
+                      />
+                    </div>
+
+                    <div className="space-y-2 md:col-span-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="supplier_address">Endereço do Fornecedor</Label>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            checked={includeFields.supplier_address}
+                            onCheckedChange={(checked) => setIncludeFields(prev => ({ ...prev, supplier_address: !!checked }))}
+                          />
+                          <span className="text-sm text-muted-foreground">Enviar</span>
+                        </div>
+                      </div>
+                      <Input
+                        id="supplier_address"
+                        placeholder="Rua Exemplo, 123, São Paulo, SP"
+                        value={formData.supplier_address}
+                        onChange={(e) => handleInputChange('supplier_address', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
+
+                <div>
+                  <h3 className="text-lg font-medium mb-4">Sacado (Destinatário)</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="receiver_name">Nome do Sacado</Label>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            checked={includeFields.receiver_name}
+                            onCheckedChange={(checked) => setIncludeFields(prev => ({ ...prev, receiver_name: !!checked }))}
+                          />
+                          <span className="text-sm text-muted-foreground">Enviar</span>
+                        </div>
+                      </div>
+                      <Input
+                        id="receiver_name"
+                        placeholder="Nome da empresa compradora"
+                        value={formData.receiver_name}
+                        onChange={(e) => handleInputChange('receiver_name', e.target.value)}
+                      />
+                    </div>
+
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="receiver_tax_id">Documento do Sacado (CNPJ/CPF)</Label>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            checked={includeFields.receiver_tax_id}
+                            onCheckedChange={(checked) => setIncludeFields(prev => ({ ...prev, receiver_tax_id: !!checked }))}
+                          />
+                          <span className="text-sm text-muted-foreground">Enviar</span>
+                        </div>
+                      </div>
+                      <Input
+                        id="receiver_tax_id"
+                        placeholder="CNPJ/CPF"
+                        value={formData.receiver_tax_id}
+                        onChange={(e) => handleInputChange('receiver_tax_id', e.target.value)}
+                      />
+                    </div>
+
+                    <div className="space-y-2 md:col-span-2">
+                      <div className="flex items-center justify-between">
+                        <Label htmlFor="receiver_email">E-mail do Sacado</Label>
+                        <div className="flex items-center space-x-2">
+                          <Checkbox
+                            checked={includeFields.receiver_email}
+                            onCheckedChange={(checked) => setIncludeFields(prev => ({ ...prev, receiver_email: !!checked }))}
+                          />
+                          <span className="text-sm text-muted-foreground">Enviar</span>
+                        </div>
+                      </div>
+                      <Input
+                        id="receiver_email"
+                        type="email"
+                        placeholder="comprador@email.com"
+                        value={formData.receiver_email}
+                        onChange={(e) => handleInputChange('receiver_email', e.target.value)}
+                      />
+                    </div>
+                  </div>
+                </div>
               </div>
             </div>
 
