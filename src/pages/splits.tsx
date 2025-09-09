@@ -34,10 +34,12 @@ export function Splits() {
     enabled: !!apiClient
   })
 
+  const splitId = selectedSplit?._id || selectedSplit?.id
+
   const { data: splitPayments, isLoading: isLoadingPayments } = useQuery<SplitPayment[]>({
-    queryKey: ['split-payments', selectedSplit?.id],
-    queryFn: () => selectedSplit?.id ? apiClient!.getSplitPayments(selectedSplit.id) : Promise.resolve([]),
-    enabled: !!selectedSplit?.id && !!apiClient
+    queryKey: ['split-payments', splitId],
+    queryFn: () => splitId ? apiClient!.getSplitPayments(splitId) : Promise.resolve([]),
+    enabled: !!splitId && !!apiClient
   })
 
   const createSplitMutation = useMutation({
@@ -478,11 +480,11 @@ export function Splits() {
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label>Data Início</Label>
-                    <p className="text-sm">{selectedSplit.date_start || '-'}</p>
+                    <p className="text-sm">{formatDate((selectedSplit as Split & { date_start?: string; dateStart?: string }).date_start || (selectedSplit as Split & { date_start?: string; dateStart?: string }).dateStart)}</p>
                   </div>
                   <div>
                     <Label>Data Fim</Label>
-                    <p className="text-sm">{selectedSplit.date_end || '-'}</p>
+                    <p className="text-sm">{formatDate((selectedSplit as Split & { date_end?: string; dateEnd?: string }).date_end || (selectedSplit as Split & { date_end?: string; dateEnd?: string }).dateEnd)}</p>
                   </div>
                 </div>
               </TabsContent>

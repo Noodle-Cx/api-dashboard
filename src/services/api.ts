@@ -138,8 +138,12 @@ export class ApiClient {
         return this.post<Split>('/split', data)
     }
 
-    async getSplitPayments(splitId: string): Promise<SplitPayment[]> {
-        return this.get<SplitPayment[]>(`/split/${splitId}/payments`)
+    async getSplitPayments(splitId: string, paymentStatus?: string): Promise<SplitPayment[]> {
+        const params: Record<string, string> = {}
+        if (paymentStatus && paymentStatus !== 'all') {
+            params.payment_status = paymentStatus.toUpperCase()
+        }
+        return this.get<SplitPayment[]>(`/split/${splitId}/payments`, { params })
     }
 
     async setPaymentWithhold(paymentId: string, withhold: boolean): Promise<SplitPayment> {
