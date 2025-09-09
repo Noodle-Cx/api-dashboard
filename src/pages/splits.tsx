@@ -200,6 +200,7 @@ export function Splits() {
       document.body.removeChild(a)
       toast({ title: 'Comprovante baixado', description: 'O comprovante do split foi baixado com sucesso.' })
     } catch (error) {
+      console.error('Erro ao baixar comprovante do split:', error)
       toast({ title: 'Erro ao baixar comprovante', description: 'Não foi possível baixar o comprovante do split.', variant: 'destructive' })
     } finally {
       setDownloadingSplitReceipt(false)
@@ -222,6 +223,7 @@ export function Splits() {
       document.body.removeChild(a)
       toast({ title: 'Comprovante baixado', description: 'O comprovante do pagamento foi baixado com sucesso.' })
     } catch (error) {
+      console.error('Erro ao baixar comprovante do pagamento:', error)
       toast({ title: 'Endpoint indisponível', description: 'Não foi possível gerar o comprovante do pagamento (verifique se o endpoint existe).', variant: 'destructive' })
     } finally {
       setDownloadingPaymentId(null)
