@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApi } from '../context/api-context'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '../components/ui/card'
@@ -243,6 +244,9 @@ export function Contacts() {
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center space-x-2">
+                        <Button variant="outline" size="sm" asChild>
+                          <Link to={`/contacts/${contact.id}`}>Detalhes</Link>
+                        </Button>
                         <Button
                           variant="outline"
                           size="sm"

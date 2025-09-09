@@ -8,6 +8,7 @@ import { ApiProvider } from './context/api-context'
 import { Dashboard } from './pages/dashboard'
 import { Splits } from './pages/splits'
 import { Contacts } from './pages/contacts'
+import ContactDetails from './pages/contact-details'
 import { Receipts } from './pages/receipts'
 import { Settings } from './pages/settings'
 import { NFValidation } from './pages/nf-validation'
@@ -74,6 +75,7 @@ function App() {
                   <Route path="/" element={<Dashboard />} />
                   <Route path="/split" element={<Splits />} />
                   <Route path="/contacts" element={<Contacts />} />
+                  <Route path="/contacts/:id" element={<ContactDetails />} />
                   <Route path="/receipts" element={<Receipts />} />
                   <Route path="/nf-validation" element={<NFValidation />} />
                   <Route path="/account-validation" element={<AccountValidation />} />
