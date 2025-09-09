@@ -193,9 +193,14 @@ export interface NFValidationRequest {
   file: File
   total_amount?: string
   supplier_name?: string
-  supplier_document?: string
-  invoice_number?: string
-  issue_date?: string
+  supplier_tax_id?: string
+  supplier_address?: string
+  invoice_id?: string
+  invoice_date?: string
+  due_date?: string
+  receiver_name?: string
+  receiver_email?: string
+  receiver_tax_id?: string
 }
 
 export interface NFValidationFieldResponse {
