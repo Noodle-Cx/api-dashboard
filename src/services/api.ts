@@ -18,7 +18,10 @@ import {
     WebhookResponse,
     WebhooksListResponse,
     CreateWebhookRequest,
-    UpdateWebhookRequest
+    UpdateWebhookRequest,
+    ContactAccountModel,
+    ContactAccountExternalRequest,
+    AccountIdRequest
 } from '../types/api'
 
 export class ApiClient {
@@ -197,5 +200,25 @@ export class ApiClient {
 
     async deleteWebhook(webhookId: string): Promise<void> {
         return this.delete<void>(`/webhooks/${webhookId}`)
+    }
+
+    async listContactAccounts(params: { contact_id?: string; tax_id?: string }): Promise<ContactAccountModel[]> {
+        return this.get<ContactAccountModel[]>('/contacts/accounts', { params })
+    }
+
+    async createContactAccount(data: ContactAccountExternalRequest): Promise<ContactAccountModel> {
+        return this.post<ContactAccountModel>('/contacts/accounts', data)
+    }
+
+    async deleteContactAccount(data: AccountIdRequest): Promise<void> {
+        return this.delete<void>('/contacts/accounts', { data } as any)
+    }
+
+    async getFavoriteContactAccount(params: { contact_id?: string; tax_id?: string }): Promise<ContactAccountModel> {
+        return this.get<ContactAccountModel>('/contacts/accounts_favorite', { params })
+    }
+
+    async setFavoriteContactAccount(data: AccountIdRequest): Promise<ContactAccountModel> {
+        return this.post<ContactAccountModel>('/contacts/accounts_favorite', data)
     }
 }
