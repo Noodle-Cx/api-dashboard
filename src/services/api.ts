@@ -211,7 +211,7 @@ export class ApiClient {
     }
 
     async deleteContactAccount(data: AccountIdRequest): Promise<void> {
-        return this.delete<void>('/contacts/accounts', { data } as any)
+        return this.delete<void>('/contacts/accounts', { data })
     }
 
     async getFavoriteContactAccount(params: { contact_id?: string; tax_id?: string }): Promise<ContactAccountModel> {

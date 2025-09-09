@@ -26,7 +26,7 @@ export function ContactDetails() {
     queryFn: () => apiClient?.getContacts() || Promise.resolve([]),
     enabled: !!apiClient
   })
-  const contact = useMemo(() => contacts?.find((c: any) => c.id === contactId) || null, [contacts, contactId])
+  const contact = useMemo(() => contacts?.find((c) => c.id === contactId) || null, [contacts, contactId])
 
   const { data: banks } = useQuery({
     queryKey: ['financial-institutions'],
@@ -66,7 +66,7 @@ export function ContactDetails() {
       setPixKey('')
       setPixKeyType('')
     },
-    onError: (error: any) => toast({ title: 'Erro ao criar conta', description: error?.detail || 'Ocorreu um erro', variant: 'destructive' })
+    onError: (error: unknown) => toast({ title: 'Erro ao criar conta', description: (error as { detail?: string })?.detail || 'Ocorreu um erro', variant: 'destructive' })
   })
 
   const favoriteMutation = useMutation({
@@ -75,7 +75,7 @@ export function ContactDetails() {
       queryClient.invalidateQueries({ queryKey: ['contact-favorite-account', contactId] })
       toast({ title: 'Conta definida como favorita' })
     },
-    onError: (error: any) => toast({ title: 'Erro ao definir favorita', description: error?.detail || 'Ocorreu um erro', variant: 'destructive' })
+    onError: (error: unknown) => toast({ title: 'Erro ao definir favorita', description: (error as { detail?: string })?.detail || 'Ocorreu um erro', variant: 'destructive' })
   })
 
   const deleteMutation = useMutation({
@@ -85,7 +85,7 @@ export function ContactDetails() {
       queryClient.invalidateQueries({ queryKey: ['contact-favorite-account', contactId] })
       toast({ title: 'Conta excluída com sucesso' })
     },
-    onError: (error: any) => toast({ title: 'Erro ao excluir conta', description: error?.detail || 'Ocorreu um erro', variant: 'destructive' })
+    onError: (error: unknown) => toast({ title: 'Erro ao excluir conta', description: (error as { detail?: string })?.detail || 'Ocorreu um erro', variant: 'destructive' })
   })
 
   const handleCreate = (e: React.FormEvent) => {
@@ -231,7 +231,7 @@ export function ContactDetails() {
                 </div>
                 <div className="space-y-2">
                   <Label>Tipo de Conta</Label>
-                  <Select value={accountType} onValueChange={(v: any) => setAccountType(v)}>
+                  <Select value={accountType} onValueChange={(v) => setAccountType(v as 'checking' | 'savings')}>
                     <SelectTrigger><SelectValue /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="checking">Corrente</SelectItem>
@@ -251,7 +251,7 @@ export function ContactDetails() {
                 </div>
                 <div className="space-y-2">
                   <Label>Tipo de PIX</Label>
-                  <Select value={pixKeyType} onValueChange={(v: any) => setPixKeyType(v)}>
+                  <Select value={pixKeyType} onValueChange={(v) => setPixKeyType(v as 'cpf' | 'cnpj' | 'email' | 'phone' | 'random' | '')}>
                     <SelectTrigger><SelectValue placeholder="Opcional" /></SelectTrigger>
                     <SelectContent>
                       <SelectItem value="cpf">CPF</SelectItem>
