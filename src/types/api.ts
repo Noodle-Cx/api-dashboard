@@ -51,52 +51,6 @@ export interface AccountIdRequest {
   tax_id?: string
 }
 
-export interface SplitReportRequest {
-  taxId: string
-  paymentBatchName?: string
-  reportId?: string
-  amount: number
-  currency?: string
-  ownerAmount?: number
-  dateStart: string
-  dateEnd: string
-  payments: SplitReportPaymentRequest[]
-}
-
-export interface SplitReportPaymentRequest {
-  taxId: string
-  name: string
-  email: string
-  amount: number
-  percentage: number
-  products?: SplitReportProductRequest[]
-  platforms?: SplitReportPlatformRequest[]
-}
-
-export interface SplitReportProductRequest {
-  upc: string
-  name: string
-  tracks: SplitReportTrackRequest[]
-}
-
-export interface SplitReportTrackRequest {
-  isrc: string
-  name: string
-  plays: number
-  period?: string
-  revenue: number
-  percentage: number
-  finalAmount: number
-}
-
-export interface SplitReportPlatformRequest {
-  name: string
-  plays: number
-  period?: string
-  revenue: number
-  finalAmount: number
-}
-
 export type StatusSplitEnum = 'PENDING' | 'DONE' | 'ERROR' | 'EXCLUDED' | 'PROCESSING' | 'CLOSED'
 
 export type StatusSplitPaymentEnum = 'PENDING' | 'PAID' | 'WITHHOLD' | 'ERROR' | 'REVERSAL'
@@ -111,52 +65,6 @@ export interface SplitBankAccount {
   pixKeyType?: string
   pixDescription?: string
   pixKey?: string
-  transferType?: string
-}
-
-export interface SplitReportProductTrack {
-  isrc?: string
-  name?: string
-  plays?: number
-  period?: string
-  revenue?: number
-  percentage?: number
-  finalAmount?: number
-}
-
-export interface SplitReportProduct {
-  id?: string
-  ownerTaxId?: string
-  reportId?: string
-  upc?: string
-  productName?: string
-  tracks?: SplitReportProductTrack[]
-}
-
-export interface SplitReportPlatform {
-  id?: string
-  ownerTaxId?: string
-  reportId?: string
-  name?: string
-  plays?: number
-  period?: string
-  revenue?: number
-  finalAmount?: number
-}
-
-export interface SplitReportPaymentDetailsData {
-  period?: string
-  platform?: string
-  plays?: number
-  revenue?: number
-}
-
-export interface SplitReportPaymentDetails {
-  id?: string
-  paymentId?: string
-  upc?: string
-  productName?: string
-  data?: SplitReportPaymentDetailsData
 }
 
 export interface Split {
@@ -198,9 +106,6 @@ export interface SplitPayment {
   splitId?: string
   splitBatch?: string
   splitDate?: string
-  reportId?: string
-  anticipationId?: string
-  ownerTaxId?: string
   origin?: string
   taxId?: string
   name?: string
@@ -230,9 +135,6 @@ export interface SplitPayment {
   originalTaxId?: string
   originalName?: string
   bankAccount?: SplitBankAccount
-  products?: SplitReportProduct[]
-  platforms?: SplitReportPlatform[]
-  details?: SplitReportPaymentDetails[]
   createdAt?: string
   updatedAt?: string
 }
