@@ -97,36 +97,145 @@ export interface SplitReportPlatformRequest {
   finalAmount: number
 }
 
-export interface Split {
-  _id?: string
-  taxId?: string
-  paymentBatchName?: string
+export type StatusSplitEnum = 'PENDING' | 'DONE' | 'ERROR' | 'EXCLUDED' | 'PROCESSING' | 'CLOSED'
+
+export type StatusSplitPaymentEnum = 'PENDING' | 'PAID' | 'WITHHOLD' | 'ERROR' | 'REVERSAL'
+
+export interface SplitBankAccount {
+  name?: string
+  bankCode?: string
+  pspId?: string
+  agency?: string
+  account?: string
+  accountType?: string
+  pixKeyType?: string
+  pixDescription?: string
+  pixKey?: string
+  transferType?: string
+}
+
+export interface SplitReportProductTrack {
+  isrc?: string
+  name?: string
+  plays?: number
+  period?: string
+  revenue?: number
+  percentage?: number
+  finalAmount?: number
+}
+
+export interface SplitReportProduct {
+  id?: string
+  ownerTaxId?: string
   reportId?: string
-  totalAmount?: number
-  currency?: string
-  ownerAmount?: number
-  dateStart?: string
-  dateEnd?: string
+  upc?: string
+  productName?: string
+  tracks?: SplitReportProductTrack[]
+}
+
+export interface SplitReportPlatform {
+  id?: string
+  ownerTaxId?: string
+  reportId?: string
+  name?: string
+  plays?: number
+  period?: string
+  revenue?: number
+  finalAmount?: number
+}
+
+export interface SplitReportPaymentDetailsData {
+  period?: string
+  platform?: string
+  plays?: number
+  revenue?: number
+}
+
+export interface SplitReportPaymentDetails {
+  id?: string
+  paymentId?: string
+  upc?: string
+  productName?: string
+  data?: SplitReportPaymentDetailsData
+}
+
+export interface Split {
+  id?: string
+  _id?: string
+  paymentBatchName?: string
+  splitDate?: string
+  fee?: number
+  feeAmount?: number
+  feePaid?: boolean
+  taxId?: string
+  batchId?: string
+  reportId?: string
+  bubbleId?: string
   status?: StatusSplitEnum
-  createdAt?: string
-  updatedAt?: string
+  logo?: string
+  origin?: string
+  currency?: string
+  exchangeOrderId?: string
+  pixQrCodeId?: string
+  pixQrCodePayload?: string
+  exchangeRate?: number
+  showExchangeData?: boolean
+  date?: string
+  pendingPayments?: number
+  withholdPayments?: number
+  donePayments?: number
+  pendingAmount?: number
+  withholdAmount?: number
+  irAmount?: number
+  paidAmount?: number
+  totalAmount?: number
   payments?: SplitPayment[]
 }
 
 export interface SplitPayment {
+  id?: string
   _id?: string
   splitId?: string
+  splitBatch?: string
+  splitDate?: string
+  reportId?: string
+  anticipationId?: string
+  ownerTaxId?: string
+  origin?: string
   taxId?: string
   name?: string
+  artistName?: string
   email?: string
+  amount?: number
+  originalAmount?: number
   finalAmount?: number
-  percentage?: number
-  status?: string
+  originalFinalAmount?: number
+  irPercent?: number
+  irAmount?: number
+  currency?: string
+  originalCurrency?: string
+  exchangeRate?: number
+  finalExchangeRate?: number
+  showExchangeData?: boolean
+  status?: StatusSplitPaymentEnum
+  paidManually?: boolean
+  paymentDate?: string
+  attemptDate?: string
+  transactionId?: string
+  errorReason?: string
+  bubblePaymentId?: string
+  advance?: boolean
+  parentId?: string
+  parentName?: string
+  originalTaxId?: string
+  originalName?: string
+  bankAccount?: SplitBankAccount
+  products?: SplitReportProduct[]
+  platforms?: SplitReportPlatform[]
+  details?: SplitReportPaymentDetails[]
   createdAt?: string
   updatedAt?: string
 }
-
-export type StatusSplitEnum = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELLED'
 
 export interface BankModel {
   code: string
@@ -161,21 +270,6 @@ export const ENVIRONMENTS: Environment[] = [
   }
 ]
 
-export interface CreateSplitRequest {
-  taxId: string
-  paymentBatchName: string
-  reportId?: string
-  amount: number
-  currency?: string
-  ownerAmount?: number
-  dateStart: string
-  dateEnd: string
-  payments: SplitReportPaymentRequest[]
-}
-
-export interface PaySplitRequest {
-  split_id: string
-}
 
 export interface SetWithholdRequest {
   withhold: boolean
