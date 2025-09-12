@@ -99,32 +99,31 @@ export interface SplitReportPlatformRequest {
 
 export interface Split {
   _id?: string
-  id?: string
-  tax_id?: string
-  payment_batch_name?: string
-  report_id?: string
-  amount?: number
+  taxId?: string
+  paymentBatchName?: string
+  reportId?: string
+  totalAmount?: number
   currency?: string
-  owner_amount?: number
-  date_start?: string
-  date_end?: string
+  ownerAmount?: number
+  dateStart?: string
+  dateEnd?: string
   status?: StatusSplitEnum
-  created_at?: string
-  updated_at?: string
+  createdAt?: string
+  updatedAt?: string
   payments?: SplitPayment[]
 }
 
 export interface SplitPayment {
   _id?: string
-  split_id?: string
-  tax_id?: string
+  splitId?: string
+  taxId?: string
   name?: string
   email?: string
-  amount?: number
+  finalAmount?: number
   percentage?: number
   status?: string
-  created_at?: string
-  updated_at?: string
+  createdAt?: string
+  updatedAt?: string
 }
 
 export type StatusSplitEnum = 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED' | 'CANCELLED'
@@ -163,14 +162,14 @@ export const ENVIRONMENTS: Environment[] = [
 ]
 
 export interface CreateSplitRequest {
-  tax_id: string
-  payment_batch_name: string
-  report_id?: string
+  taxId: string
+  paymentBatchName: string
+  reportId?: string
   amount: number
   currency?: string
-  owner_amount?: number
-  date_start: string
-  date_end: string
+  ownerAmount?: number
+  dateStart: string
+  dateEnd: string
   payments: SplitReportPaymentRequest[]
 }
 

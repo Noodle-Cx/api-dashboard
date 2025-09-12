@@ -139,11 +139,11 @@ export function Splits() {
     const formData = new FormData(event.currentTarget)
     
     const splitData: CreateSplitRequest = {
-      tax_id: formData.get('taxId') as string,
-      payment_batch_name: formData.get('paymentBatchName') as string,
+      taxId: formData.get('taxId') as string,
+      paymentBatchName: formData.get('paymentBatchName') as string,
       amount: parseFloat(formData.get('amount') as string),
-      date_start: formData.get('dateStart') as string,
-      date_end: formData.get('dateEnd') as string,
+      dateStart: formData.get('dateStart') as string,
+      dateEnd: formData.get('dateEnd') as string,
       payments: []
     }
 
@@ -185,7 +185,7 @@ export function Splits() {
 
   const handleDownloadSplitReceipt = async () => {
     if (!apiClient || !selectedSplit) return
-    const splitId = selectedSplit.id || selectedSplit._id
+    const splitId = selectedSplit._id
     if (!splitId) return
 
     setDownloadingSplitReceipt(true)
@@ -389,10 +389,10 @@ export function Splits() {
                       {split._id?.slice(0, 8)}...
                     </TableCell>
                     <TableCell>
-                      {split.payment_batch_name || 'Sem nome'}
+                      {split.paymentBatchName || 'Sem nome'}
                     </TableCell>
                     <TableCell>
-                      {formatCurrency(split.amount || 0)}
+                      {formatCurrency(split.totalAmount || 0)}
                     </TableCell>
                     <TableCell>
                       <Badge variant={getStatusBadgeVariant(split.status)}>
@@ -400,7 +400,7 @@ export function Splits() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      {split.created_at ? new Date(split.created_at).toLocaleDateString('pt-BR') : '-'}
+                      {split.createdAt ? new Date(split.createdAt).toLocaleDateString('pt-BR') : '-'}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center space-x-2">
@@ -465,26 +465,26 @@ export function Splits() {
                 </div>
                 <div>
                   <Label>Nome do Lote</Label>
-                  <p className="text-sm">{selectedSplit.payment_batch_name || 'Sem nome'}</p>
+                  <p className="text-sm">{selectedSplit.paymentBatchName || 'Sem nome'}</p>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label>Valor Total</Label>
-                    <p className="text-sm">{formatCurrency(selectedSplit.amount || 0)}</p>
+                    <p className="text-sm">{formatCurrency(selectedSplit.totalAmount || 0)}</p>
                   </div>
                   <div>
                     <Label>CPF/CNPJ</Label>
-                    <p className="text-sm">{selectedSplit.tax_id || '-'}</p>
+                    <p className="text-sm">{selectedSplit.taxId || '-'}</p>
                   </div>
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
                     <Label>Data Início</Label>
-                    <p className="text-sm">{formatDate((selectedSplit as Split & { date_start?: string; dateStart?: string }).date_start || (selectedSplit as Split & { date_start?: string; dateStart?: string }).dateStart)}</p>
+                    <p className="text-sm">{formatDate((selectedSplit as Split & { dateStart?: string; dateStart?: string }).dateStart || (selectedSplit as Split & { date_start?: string; dateStart?: string }).dateStart)}</p>
                   </div>
                   <div>
                     <Label>Data Fim</Label>
-                    <p className="text-sm">{formatDate((selectedSplit as Split & { date_end?: string; dateEnd?: string }).date_end || (selectedSplit as Split & { date_end?: string; dateEnd?: string }).dateEnd)}</p>
+                    <p className="text-sm">{formatDate((selectedSplit as Split & { dateEnd?: string; dateEnd?: string }).dateEnd || (selectedSplit as Split & { date_end?: string; dateEnd?: string }).dateEnd)}</p>
                   </div>
                 </div>
               </TabsContent>
@@ -554,9 +554,9 @@ export function Splits() {
                               {payment.name || '-'}
                             </TableCell>
                             <TableCell>{payment.email || '-'}</TableCell>
-                            <TableCell>{formatCurrency(payment.amount || 0)}</TableCell>
+                            <TableCell>{formatCurrency(payment.finalAmount || 0)}</TableCell>
                             <TableCell>{getPaymentStatusBadge(payment.status)}</TableCell>
-                            <TableCell>{formatDate(payment.updated_at)}</TableCell>
+                            <TableCell>{formatDate(payment.createdAt)}</TableCell>
                             <TableCell>
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>

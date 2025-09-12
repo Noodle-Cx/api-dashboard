@@ -22,7 +22,7 @@ export function Dashboard() {
   })
 
   const pendingSplits = splits?.filter(split => split.status === 'PENDING') || []
-  const totalAmount = splits?.reduce((sum, split) => sum + (split.amount || 0), 0) || 0
+  const totalAmount = splits?.reduce((sum, split) => sum + (split.totalAmount || 0), 0) || 0
 
   return (
     <div className="space-y-6">
@@ -118,15 +118,15 @@ export function Dashboard() {
                   <div key={split._id} className="flex items-center justify-between">
                     <div className="space-y-1">
                       <p className="text-sm font-medium">
-                        {split.payment_batch_name || `Split ${split._id?.slice(0, 8)}`}
+                        {split.paymentBatchName || `Split ${split._id?.slice(0, 8)}`}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {split.created_at ? new Date(split.created_at).toLocaleDateString('pt-BR') : 'Data não disponível'}
+                        {split.createdAt ? new Date(split.createdAt).toLocaleDateString('pt-BR') : 'Data não disponível'}
                       </p>
                     </div>
                     <div className="flex items-center space-x-2">
                       <span className="text-sm font-medium">
-                        {formatCurrency(split.amount || 0)}
+                        {formatCurrency(split.totalAmount || 0)}
                       </span>
                       <Badge variant={split.status === 'COMPLETED' ? 'default' : 'secondary'}>
                         {split.status}

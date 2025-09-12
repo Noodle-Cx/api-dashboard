@@ -24,8 +24,8 @@ export function Receipts() {
   const completedSplits = splits?.filter(split => 
     split.status === 'COMPLETED' && 
     (searchTerm === '' || 
-     split.payment_batch_name?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-     split.id?.includes(searchTerm))
+     split.paymentBatchName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+     split._id?.includes(searchTerm))
   ) || []
 
   const handleDownloadReceipt = async (splitId: string) => {
@@ -108,27 +108,27 @@ export function Receipts() {
               </TableHeader>
               <TableBody>
                 {completedSplits.map((split) => (
-                  <TableRow key={split.id}>
+                  <TableRow key={split._id}>
                     <TableCell className="font-mono text-xs">
-                      {split.id?.slice(0, 8)}...
+                      {split._id?.slice(0, 8)}...
                     </TableCell>
                     <TableCell>
-                      {split.payment_batch_name || 'Sem nome'}
+                      {split.paymentBatchName || 'Sem nome'}
                     </TableCell>
                     <TableCell>
-                      {formatCurrency(split.amount || 0)}
+                      {formatCurrency(split.totalAmount || 0)}
                     </TableCell>
                     <TableCell>
-                      {split.updated_at ? new Date(split.updated_at).toLocaleDateString('pt-BR') : '-'}
+                      {split.createdAt ? new Date(split.createdAt).toLocaleDateString('pt-BR') : '-'}
                     </TableCell>
                     <TableCell>
                       <Button
                         variant="outline"
                         size="sm"
-                        onClick={() => split.id && handleDownloadReceipt(split.id)}
-                        disabled={downloadingId === split.id}
+                        onClick={() => split._id && handleDownloadReceipt(split._id)}
+                        disabled={downloadingId === split._id}
                       >
-                        {downloadingId === split.id ? (
+                        {downloadingId === split._id ? (
                           <Loader2 className="h-4 w-4 animate-spin" />
                         ) : (
                           <Download className="h-4 w-4" />
