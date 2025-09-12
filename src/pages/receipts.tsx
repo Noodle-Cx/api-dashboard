@@ -22,10 +22,10 @@ export function Receipts() {
   })
 
   const completedSplits = splits?.filter(split => 
-    split.status === 'COMPLETED' && 
+    (split.status === 'DONE' || split.status === 'CLOSED') && 
     (searchTerm === '' || 
      split.paymentBatchName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-     split._id?.includes(searchTerm))
+     split._id?.includes(searchTerm) || split.id?.includes(searchTerm))
   ) || []
 
   const handleDownloadReceipt = async (splitId: string) => {
@@ -119,7 +119,7 @@ export function Receipts() {
                       {formatCurrency(split.totalAmount || 0)}
                     </TableCell>
                     <TableCell>
-                      {split.createdAt ? new Date(split.createdAt).toLocaleDateString('pt-BR') : '-'}
+                      {split.splitDate ? new Date(split.splitDate).toLocaleDateString('pt-BR') : '-'}
                     </TableCell>
                     <TableCell>
                       <Button

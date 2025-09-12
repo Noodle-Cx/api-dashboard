@@ -6,14 +6,14 @@ import { Button } from '../components/ui/button'
 import { Badge } from '../components/ui/badge'
 import { Input } from '../components/ui/input'
 import { Label } from '../components/ui/label'
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '../components/ui/dialog'
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '../components/ui/dialog'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '../components/ui/table'
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '../components/ui/dropdown-menu'
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '../components/ui/tabs'
-import { Split, SplitPayment, CreateSplitRequest, StatusSplitEnum } from '../types/api'
+import { Split, SplitPayment, StatusSplitEnum } from '../types/api'
 import { formatCurrency } from '../lib/utils'
-import { Plus, Eye, Play, Loader2, Filter, Search, MoreHorizontal, Download } from 'lucide-react'
+import { Eye, Loader2, Filter, Search, MoreHorizontal, Download } from 'lucide-react'
 import { useToast } from '../hooks/use-toast'
 
 export function Splits() {
@@ -21,7 +21,6 @@ export function Splits() {
   const { toast } = useToast()
   const queryClient = useQueryClient()
   const [selectedStatus, setSelectedStatus] = useState<StatusSplitEnum | 'ALL'>('ALL')
-  const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false)
   const [selectedSplit, setSelectedSplit] = useState<Split | null>(null)
   const [paymentStatusFilter, setPaymentStatusFilter] = useState<string>('all')
   const [paymentSearch, setPaymentSearch] = useState('')
@@ -42,48 +41,12 @@ export function Splits() {
     enabled: !!splitId && !!apiClient
   })
 
-  const createSplitMutation = useMutation({
-    mutationFn: (data: CreateSplitRequest) => apiClient!.createSplit(data),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['splits'] })
-      setIsCreateDialogOpen(false)
-      toast({
-        title: 'Split criado com sucesso',
-        description: 'O split foi criado e está sendo processado.'
-      })
-    },
-    onError: (error: unknown) => {
-      toast({
-        title: 'Erro ao criar split',
-        description: (error as { detail?: string })?.detail || 'Ocorreu um erro inesperado',
-        variant: 'destructive'
-      })
-    }
-  })
-
-  const paySplitMutation = useMutation({
-    mutationFn: (splitId: string) => apiClient!.paySplit(splitId),
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['splits'] })
-      toast({
-        title: 'Pagamento iniciado',
-        description: 'O pagamento do split foi iniciado com sucesso.'
-      })
-    },
-    onError: (error: unknown) => {
-      toast({
-        title: 'Erro ao pagar split',
-        description: (error as { detail?: string })?.detail || 'Ocorreu um erro inesperado',
-        variant: 'destructive'
-      })
-    }
-  })
 
   const setPaymentWithholdMutation = useMutation({
     mutationFn: ({ paymentId, withhold }: { paymentId: string; withhold: boolean }) =>
       apiClient!.setPaymentWithhold(paymentId, withhold),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['split-payments', selectedSplit?.id] })
+      queryClient.invalidateQueries({ queryKey: ['split-payments', selectedSplit?._id || selectedSplit?.id] })
       toast({
         title: 'Sucesso',
         description: 'Status de retenção atualizado!'
@@ -101,7 +64,7 @@ export function Splits() {
   const setPaymentAsPaidMutation = useMutation({
     mutationFn: (paymentId: string) => apiClient!.setPaymentAsPaid(paymentId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['split-payments', selectedSplit?.id] })
+      queryClient.invalidateQueries({ queryKey: ['split-payments', selectedSplit?._id || selectedSplit?.id] })
       toast({
         title: 'Sucesso',
         description: 'Pagamento marcado como pago!'
@@ -119,7 +82,7 @@ export function Splits() {
   const setPaymentAsPendingMutation = useMutation({
     mutationFn: (paymentId: string) => apiClient!.setPaymentAsPending(paymentId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['split-payments', selectedSplit?.id] })
+      queryClient.invalidateQueries({ queryKey: ['split-payments', selectedSplit?._id || selectedSplit?.id] })
       toast({
         title: 'Sucesso',
         description: 'Pagamento marcado como pendente!'
@@ -134,31 +97,12 @@ export function Splits() {
     }
   })
 
-  const handleCreateSplit = (event: React.FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
-    const formData = new FormData(event.currentTarget)
-    
-    const splitData: CreateSplitRequest = {
-      taxId: formData.get('taxId') as string,
-      paymentBatchName: formData.get('paymentBatchName') as string,
-      amount: parseFloat(formData.get('amount') as string),
-      dateStart: formData.get('dateStart') as string,
-      dateEnd: formData.get('dateEnd') as string,
-      payments: []
-    }
-
-    createSplitMutation.mutate(splitData)
-  }
 
   const getStatusBadgeVariant = (status?: StatusSplitEnum) => {
-    switch (status) {
-      case 'COMPLETED': return 'default'
-      case 'PROCESSING': return 'secondary'
-      case 'PENDING': return 'outline'
-      case 'FAILED': return 'destructive'
-      case 'CANCELLED': return 'destructive'
-      default: return 'outline'
-    }
+    if (!status) return 'secondary'
+    if (status === 'ERROR') return 'destructive'
+    if (status === 'DONE' || status === 'CLOSED') return 'default'
+    return 'secondary'
   }
 
   const getPaymentStatusBadge = (status: string | null | undefined) => {
@@ -249,93 +193,6 @@ export function Splits() {
             Gerencie seus lotes de pagamento e divisões
           </p>
         </div>
-        
-        <Dialog open={isCreateDialogOpen} onOpenChange={setIsCreateDialogOpen}>
-          <DialogTrigger asChild>
-            <Button>
-              <Plus className="mr-2 h-4 w-4" />
-              Novo Split
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="sm:max-w-[600px]">
-            <DialogHeader>
-              <DialogTitle>Criar Novo Split</DialogTitle>
-              <DialogDescription>
-                Crie um novo lote de pagamento para divisão de valores
-              </DialogDescription>
-            </DialogHeader>
-            <form onSubmit={handleCreateSplit} className="space-y-4">
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="taxId">CPF/CNPJ</Label>
-                  <Input
-                    id="taxId"
-                    name="taxId"
-                    placeholder="00.000.000/0000-00"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="amount">Valor Total</Label>
-                  <Input
-                    id="amount"
-                    name="amount"
-                    type="number"
-                    step="0.01"
-                    placeholder="0.00"
-                    required
-                  />
-                </div>
-              </div>
-              
-              <div className="space-y-2">
-                <Label htmlFor="paymentBatchName">Nome do Lote</Label>
-                <Input
-                  id="paymentBatchName"
-                  name="paymentBatchName"
-                  placeholder="Nome identificador do lote"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-4">
-                <div className="space-y-2">
-                  <Label htmlFor="dateStart">Data Início</Label>
-                  <Input
-                    id="dateStart"
-                    name="dateStart"
-                    type="date"
-                    required
-                  />
-                </div>
-                <div className="space-y-2">
-                  <Label htmlFor="dateEnd">Data Fim</Label>
-                  <Input
-                    id="dateEnd"
-                    name="dateEnd"
-                    type="date"
-                    required
-                  />
-                </div>
-              </div>
-
-              <div className="flex justify-end space-x-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => setIsCreateDialogOpen(false)}
-                >
-                  Cancelar
-                </Button>
-                <Button type="submit" disabled={createSplitMutation.isPending}>
-                  {createSplitMutation.isPending && (
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  )}
-                  Criar Split
-                </Button>
-              </div>
-            </form>
-          </DialogContent>
-        </Dialog>
       </div>
 
       <Card>
@@ -358,9 +215,10 @@ export function Splits() {
                 <SelectItem value="ALL">Todos</SelectItem>
                 <SelectItem value="PENDING">Pendente</SelectItem>
                 <SelectItem value="PROCESSING">Processando</SelectItem>
-                <SelectItem value="COMPLETED">Concluído</SelectItem>
-                <SelectItem value="FAILED">Falhou</SelectItem>
-                <SelectItem value="CANCELLED">Cancelado</SelectItem>
+                <SelectItem value="DONE">Concluído</SelectItem>
+                <SelectItem value="ERROR">Erro</SelectItem>
+                <SelectItem value="EXCLUDED">Excluído</SelectItem>
+                <SelectItem value="CLOSED">Fechado</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -400,7 +258,7 @@ export function Splits() {
                       </Badge>
                     </TableCell>
                     <TableCell>
-                      {split.createdAt ? new Date(split.createdAt).toLocaleDateString('pt-BR') : '-'}
+                      {split.splitDate ? new Date(split.splitDate).toLocaleDateString('pt-BR') : '-'}
                     </TableCell>
                     <TableCell>
                       <div className="flex items-center space-x-2">
@@ -411,16 +269,6 @@ export function Splits() {
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
-                        {split.status === 'PENDING' && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => split._id && paySplitMutation.mutate(split._id)}
-                            disabled={paySplitMutation.isPending}
-                          >
-                            <Play className="h-4 w-4" />
-                          </Button>
-                        )}
                       </div>
                     </TableCell>
                   </TableRow>
@@ -479,12 +327,12 @@ export function Splits() {
                 </div>
                 <div className="grid grid-cols-2 gap-4">
                   <div>
-                    <Label>Data Início</Label>
-                    <p className="text-sm">{formatDate((selectedSplit as Split & { dateStart?: string; dateStart?: string }).dateStart || (selectedSplit as Split & { date_start?: string; dateStart?: string }).dateStart)}</p>
+                    <Label>Data do Split</Label>
+                    <p className="text-sm">{formatDate(selectedSplit.splitDate)}</p>
                   </div>
                   <div>
-                    <Label>Data Fim</Label>
-                    <p className="text-sm">{formatDate((selectedSplit as Split & { dateEnd?: string; dateEnd?: string }).dateEnd || (selectedSplit as Split & { date_end?: string; dateEnd?: string }).dateEnd)}</p>
+                    <Label>Data</Label>
+                    <p className="text-sm">{formatDate(selectedSplit.date)}</p>
                   </div>
                 </div>
               </TabsContent>
@@ -512,11 +360,12 @@ export function Splits() {
                         <SelectItem value="all">Todos os status</SelectItem>
                         <SelectItem value="pending">Pendente</SelectItem>
                         <SelectItem value="paid">Pago</SelectItem>
-                        <SelectItem value="on_hold">Retido</SelectItem>
+                        <SelectItem value="withhold">Retido</SelectItem>
                         <SelectItem value="error">Erro</SelectItem>
+                        <SelectItem value="reversal">Estornado</SelectItem>
                       </SelectContent>
                     </Select>
-                    {selectedSplit?.status === 'COMPLETED' && (
+                    {(selectedSplit?.status === 'DONE' || selectedSplit?.status === 'CLOSED') && (
                       <Button variant="outline" onClick={handleDownloadSplitReceipt} disabled={downloadingSplitReceipt}>
                         {downloadingSplitReceipt ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Download className="mr-2 h-4 w-4" />}
                         Baixar Comprovante do Split
@@ -556,7 +405,7 @@ export function Splits() {
                             <TableCell>{payment.email || '-'}</TableCell>
                             <TableCell>{formatCurrency(payment.finalAmount || 0)}</TableCell>
                             <TableCell>{getPaymentStatusBadge(payment.status)}</TableCell>
-                            <TableCell>{formatDate(payment.createdAt)}</TableCell>
+                            <TableCell>{formatDate(payment.paymentDate)}</TableCell>
                             <TableCell>
                               <DropdownMenu>
                                 <DropdownMenuTrigger asChild>
@@ -565,7 +414,7 @@ export function Splits() {
                                   </Button>
                                 </DropdownMenuTrigger>
                                 <DropdownMenuContent align="end">
-                                  {payment.status !== 'on_hold' ? (
+                                  {payment.status !== 'WITHHOLD' ? (
                                     <DropdownMenuItem
                                       onClick={() => payment._id && setPaymentWithholdMutation.mutate({
                                         paymentId: payment._id,
@@ -586,7 +435,7 @@ export function Splits() {
                                       Liberar Pagamento
                                     </DropdownMenuItem>
                                   )}
-                                  {payment.status !== 'paid' && (
+                                  {payment.status !== 'PAID' && (
                                     <DropdownMenuItem
                                       onClick={() => payment._id && setPaymentAsPaidMutation.mutate(payment._id)}
                                       disabled={setPaymentAsPaidMutation.isPending || !payment._id}
@@ -594,7 +443,7 @@ export function Splits() {
                                       Marcar como Pago
                                     </DropdownMenuItem>
                                   )}
-                                  {payment.status === 'paid' && (
+                                  {payment.status === 'PAID' && (
                                     <>
                                       <DropdownMenuItem
                                         onClick={() => payment._id && setPaymentAsPendingMutation.mutate(payment._id)}

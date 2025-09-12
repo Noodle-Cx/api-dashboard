@@ -5,7 +5,6 @@ import {
     ContactModel,
     Split,
     SplitPayment,
-    CreateSplitRequest,
     CreateContactRequest,
     UpdateContactRequest,
     UpdateEmailRequest,
@@ -134,10 +133,6 @@ export class ApiClient {
         return this.get<Split[]>('/split')
     }
 
-    async createSplit(data: CreateSplitRequest): Promise<Split> {
-        return this.post<Split>('/split', data)
-    }
-
     async getSplitPayments(splitId: string, paymentStatus?: string): Promise<SplitPayment[]> {
         const params: Record<string, string> = {}
         if (paymentStatus && paymentStatus !== 'all') {
@@ -156,10 +151,6 @@ export class ApiClient {
 
     async setPaymentAsPending(paymentId: string): Promise<SplitPayment> {
         return this.post<SplitPayment>(`/split/payments/${paymentId}/pending`)
-    }
-
-    async paySplit(splitId: string): Promise<void> {
-        return this.post<void>(`/split/${splitId}/pay`)
     }
 
     async downloadReceipt(splitId: string): Promise<Blob> {

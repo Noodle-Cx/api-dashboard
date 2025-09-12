@@ -121,14 +121,14 @@ export function Dashboard() {
                         {split.paymentBatchName || `Split ${split._id?.slice(0, 8)}`}
                       </p>
                       <p className="text-xs text-muted-foreground">
-                        {split.createdAt ? new Date(split.createdAt).toLocaleDateString('pt-BR') : 'Data não disponível'}
+                        {split.splitDate ? new Date(split.splitDate).toLocaleDateString('pt-BR') : 'Data não disponível'}
                       </p>
                     </div>
                     <div className="flex items-center space-x-2">
                       <span className="text-sm font-medium">
                         {formatCurrency(split.totalAmount || 0)}
                       </span>
-                      <Badge variant={split.status === 'COMPLETED' ? 'default' : 'secondary'}>
+                      <Badge variant={split.status === 'DONE' || split.status === 'CLOSED' ? 'default' : 'secondary'}>
                         {split.status}
                       </Badge>
                     </div>
