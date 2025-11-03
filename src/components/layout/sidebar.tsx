@@ -10,7 +10,8 @@ import {
   CreditCard,
   QrCode,
   Building,
-  Webhook
+  Webhook,
+  Key
 } from 'lucide-react'
 
 const navigation = [
@@ -28,6 +29,7 @@ const validationNavigation = [
 const pixNavigation = [
   { name: 'QR Codes', href: '/qr-codes', icon: QrCode },
   { name: 'Instituições', href: '/financial-institutions', icon: Building },
+  { name: 'Chaves de Teste', href: '/pix-test-keys', icon: Key },
 ]
 
 const configNavigation = [

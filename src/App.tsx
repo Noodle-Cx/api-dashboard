@@ -16,6 +16,7 @@ import { AccountValidation } from './pages/account-validation'
 import { QRCodes } from './pages/qr-codes'
 import { FinancialInstitutions } from './pages/financial-institutions'
 import { Webhooks } from './pages/webhooks'
+import { PixTestKeys } from './pages/pix-test-keys'
 import './App.css'
 
 const queryClient = new QueryClient()
@@ -81,6 +82,7 @@ function App() {
                   <Route path="/account-validation" element={<AccountValidation />} />
                   <Route path="/qr-codes" element={<QRCodes />} />
                   <Route path="/financial-institutions" element={<FinancialInstitutions />} />
+                  <Route path="/pix-test-keys" element={<PixTestKeys />} />
                   <Route path="/webhooks" element={<Webhooks />} />
                   <Route path="/settings" element={<Settings />} />
                 </Routes>
